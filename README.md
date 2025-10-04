@@ -74,6 +74,78 @@ file_server {
 
 This tells Caddy to use your custom template instead of the built-in one.
 
+### Alternative: Using Podman Quadlet (Systemd)
+
+For persistent deployment as a systemd service, use Quadlet.
+
+1. **Create Caddyfile**:
+```bash
+mkdir -p ~/caddy-file-browser/config
+cat > ~/caddy-file-browser/config/Caddyfile << 'EOF'
+:8080 {
+	root * /srv/share
+	file_server {
+		browse /templates/browse.html
+	}
+}
+EOF
+```
+
+2. **Create Quadlet file** at `~/.config/containers/systemd/caddy-file-browser.container`:
+```ini
+[Unit]
+Description=Caddy Enhanced File Browser
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/caddy:latest
+ContainerName=caddy-file-browser
+Volume=/share/2025-09:/srv/share:ro
+Volume=%h/caddy-file-browser/browse.html:/templates/browse.html:ro
+Volume=%h/caddy-file-browser/config/Caddyfile:/etc/caddy/Caddyfile:ro
+PublishPort=8888:8080
+Pull=always
+AutoUpdate=registry
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+```
+
+**Note**: `%h` expands to your home directory.
+
+3. **Reload systemd and start the service**:
+```bash
+systemctl --user daemon-reload
+systemctl --user start caddy-file-browser
+systemctl --user enable caddy-file-browser
+```
+
+4. **Check status**:
+```bash
+systemctl --user status caddy-file-browser
+```
+
+5. **View logs**:
+```bash
+journalctl --user -u caddy-file-browser -f
+```
+
+6. **Access the file browser**:
+```
+http://localhost:8888
+```
+
+**Benefits of Quadlet**:
+- Automatic restart on failure
+- Starts on boot (when enabled)
+- Automatic updates from registry
+- Managed by systemd
+- Easy log access via journalctl
+
 ### Alternative: Using Docker Compose
 
 Create `docker-compose.yml`:
