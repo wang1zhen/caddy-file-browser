@@ -1,6 +1,11 @@
 :8080 {
 	root * /srv
 	file_server {
-		browse /templates/browse.html
+		# Keep folders that contain index.html browsable.
+		index ""
+		browse /templates/browse.html {
+			# Show every entry; the page sorts and filters on the client.
+			file_limit -1
+		}
 	}
 }

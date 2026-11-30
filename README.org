@@ -1,180 +1,105 @@
-#+TITLE: Caddy Enhanced File Browser
-#+AUTHOR:
-#+DATE:
+#+TITLE: Caddy File Browser
 
-Enhanced file browser template for Caddy web server with media preview, multi-file selection, and ZIP download capabilities.
+A read-only file browser for Caddy's ~file_server browse~. The whole UI is one
+template, ~browse.html~: markup, styles and script are inline, so deployment is
+two files (~browse.html~ and ~Caddyfile~). No build step, no extra routes, no
+runtime CDN.
 
 * Features
 
-** Media Viewer
-   - *Image Preview*: jpg, jpeg, png, gif, webp, tiff, bmp, heif, heic, svg, avif
-   - *Video Preview*: mp4, mov, m4v, mpeg, mpg, avi, ogg, webm, mkv, vob, gifv, 3gp
-   - *Audio Preview*: mp3, m4a, aac, flac, wav, wma, midi, cda
-   - *PDF Preview*: Embedded PDF viewer
-   - *Text Preview*: Code files, config files, logs, etc.
-   - *Navigation*: Keyboard shortcuts (←/→ arrows, ESC), touch gestures, "Open in new tab" button
-   - *Lightbox*: Modal overlay with file info and position counter
+- *Listing*: list and grid layouts, client-side sort (name / modified / size,
+  folders first, natural number order) and live search. Layout is remembered per
+  folder; image-heavy folders open in grid view by default. Dotfiles are hidden.
+- *Thumbnails*: JPEG thumbnails are read from the photo's embedded EXIF preview
+  with a ~128 KB range request instead of downloading the full photo, then
+  rotated to the EXIF orientation and cropped of camera letterboxing. Other
+  images use the original file; videos show a frame in grid view. All
+  thumbnails load lazily as they scroll into view.
+- *Image viewer*: the EXIF preview is shown instantly while the full image
+  loads. Wheel / pinch / double-click (double-tap) to zoom, drag to pan, rotate,
+  slideshow. On touch screens swipe left/right to switch and swipe down to close.
+  Neighbouring images are preloaded.
+- *Video / audio*: native controls, playback speed, and resume from the last
+  position (stored per file in the browser). Audio continues to the next track.
+- *PDF*: shown in the browser's built-in PDF viewer inside the page. On iOS,
+  iPadOS and Android, where inline PDF frames are unreliable, PDFs open directly
+  in the system viewer instead.
+- *Text*: plain-text and code files up to 2 MB are shown inline (UTF-8, with a
+  GB18030 fallback).
+- *Download*: selection mode supports click, Shift-click ranges and select all.
+  One file downloads directly; several files or folders are packed in the
+  browser into an uncompressed ZIP (UTF-8 names, empty folders kept, dotfiles
+  and symlinks inside folders skipped, 2 GB limit).
+- Light and dark themes follow the system. The interface is in Chinese or
+  English depending on the browser language.
+- The viewer state is in the URL hash (~#file.jpg~), so Back closes the viewer
+  and a link can open a file directly.
+- Without JavaScript the page is still a working list of links.
 
-** File Selection & Download
-   - *Multi-select Mode*: Click "Select" to enter selection mode
-   - *Whole-row Selection*: Click anywhere on the row to toggle selection
-   - *Batch Operations*: Select All, Deselect All
-   - *ZIP Download*: Download selected files as a ZIP archive (named after current directory)
+** Keyboard
 
-** UI/UX
-   - Responsive design for desktop and mobile
-   - Dark theme support
-   - Consistent styling with Caddy's default theme
-   - Smooth transitions and animations
+| Key                      | Where         | Action                          |
+|--------------------------+---------------+---------------------------------|
+| =/=                      | listing       | focus search                    |
+| =Esc=                    | anywhere      | close viewer / clear search     |
+| =←= =→=                  | viewer        | previous / next file            |
+| =←= =→=, =J= =L=         | video / audio | seek 5 s / 10 s                 |
+| =PageUp= =PageDown=      | viewer        | previous / next file            |
+| =Space= or =K=, =M=, =F= | video / audio | play/pause, mute, fullscreen    |
+| =+= =-= =0= =R=          | image         | zoom in, zoom out, fit/1:1, rotate |
 
-* Usage with Podman
+* Deploy
 
-** Basic Usage
+Requires Caddy 2.11 or newer (for ~file_limit~). Mount the shared folder at
+~/srv~, the template at ~/templates/browse.html~ and the ~Caddyfile~:
 
-   1. *Run Caddy with the custom template*:
-   #+BEGIN_SRC bash
-     podman run --rm --name caddy-test -p 4321:80 \
-            -v ~/caddy_test:/srv:ro \
-            -v ~/caddy-file-browser/browse.html:/templates/browse.html:ro \
-            -v ~/caddy_test/Caddyfile:/etc/caddy/Caddyfile:ro \
-            docker.io/library/caddy:latest
-   #+END_SRC
+#+begin_src sh
+podman run --rm -p 8888:8080 \
+  -v /path/to/files:/srv:ro \
+  -v "$PWD/browse.html:/templates/browse.html:ro" \
+  -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+  docker.io/library/caddy:latest
+#+end_src
 
-   2. *Access the file browser*:
-   #+BEGIN_EXAMPLE
-   http://localhost:4321
-   #+END_EXAMPLE
+Podman Quadlet (~~/.config/containers/systemd/photo.container~):
 
-** Explanation
+#+begin_src ini
+[Unit]
+Description=Caddy file server
+After=network-online.target
+Wants=network-online.target
 
-   - ~-v ~/caddy_test:/srv:ro~ - Mount your files directory (read-only)
-   - ~-v ~/caddy-file-browser/browse.html:/templates/browse.html:ro~ - Mount custom template
-   - ~-v ~/caddy_test/Caddyfile:/etc/caddy/Caddyfile:ro~ - Mount Caddyfile configuration
-   - ~-p 4321:80~ - Map port 4321 on host to port 80 in container
+[Container]
+Image=docker.io/caddy:latest
+ContainerName=photo
+Volume=/share/photo:/srv:ro
+Volume=/share/caddy-file-browser/browse.html:/templates/browse.html:ro
+Volume=/share/caddy-file-browser/Caddyfile:/etc/caddy/Caddyfile:ro
+PublishPort=8888:8080
 
-** Caddyfile Configuration
+[Service]
+Restart=always
 
-   The key part is the ~browse~ directive with the template path:
+[Install]
+WantedBy=default.target
+#+end_src
 
-   #+BEGIN_SRC caddyfile
-file_server {
-	browse /templates/browse.html
-}
-   #+END_SRC
+Caddy reads the template on every request, so edits to ~browse.html~ apply
+immediately. Edit it *in place*: a single-file bind mount keeps pointing at the
+old inode if an editor replaces the file by renaming, so after such a save
+restart the container. Changes to the ~Caddyfile~ need
+~podman exec <name> caddy reload --config /etc/caddy/Caddyfile~.
 
-   This tells Caddy to use your custom template instead of the built-in one.
+* Notes
 
-** Alternative: Using Podman Quadlet (Systemd)
-
-   For persistent deployment as a systemd service, use Quadlet.
-
-   1. *Create Quadlet file* at ~~/.config/containers/systemd/caddy-file-browser.container~:
-   #+BEGIN_SRC ini
-     [Unit]
-     Description=Caddy Enhanced File Browser
-     After=network-online.target
-     Wants=network-online.target
-
-     [Container]
-     Image=docker.io/caddy:latest
-     ContainerName=caddy-file-browser
-     Volume=/share/2025-09:/srv/share:ro
-     Volume=%h/caddy-file-browser/browse.html:/templates/browse.html:ro
-     Volume=%h/caddy-file-browser/config/Caddyfile:/etc/caddy/Caddyfile:ro
-     PublishPort=8888:8080
-     Pull=always
-     AutoUpdate=registry
-
-     [Service]
-     Restart=always
-
-     [Install]
-     WantedBy=default.target
-   #+END_SRC
-
-   *Note*: ~%h~ expands to your home directory.
-
-   3. *Reload systemd and start the service*:
-   #+BEGIN_SRC bash
-     systemctl --user daemon-reload
-     systemctl --user start caddy-file-browser
-     systemctl --user enable caddy-file-browser
-   #+END_SRC
-
-   4. *Check status*:
-   #+BEGIN_SRC bash
-     systemctl --user status caddy-file-browser
-   #+END_SRC
-
-   5. *View logs*:
-   #+BEGIN_SRC bash
-     journalctl --user -u caddy-file-browser -f
-   #+END_SRC
-
-   6. *Access the file browser*:
-   #+BEGIN_EXAMPLE
-   http://localhost:8888
-   #+END_EXAMPLE
-
-   *Benefits of Quadlet*:
-   - Automatic restart on failure
-   - Starts on boot (when enabled)
-   - Automatic updates from registry
-   - Managed by systemd
-   - Easy log access via journalctl
-
-** Alternative: Using Docker Compose
-
-   Create ~docker-compose.yml~:
-
-   #+BEGIN_SRC yaml
-     version: '3'
-     services:
-     caddy:
-     image: caddy:latest
-     ports:
-     - "4321:80"
-     volumes:
-     - ~/caddy_test:/srv:ro
-     - ~/caddy-file-browser/browse.html:/templates/browse.html:ro
-     - ~/caddy_test/Caddyfile:/etc/caddy/Caddyfile:ro
-   #+END_SRC
-
-   Run with:
-   #+BEGIN_SRC bash
-     podman-compose up
-   #+END_SRC
-
-* Development
-
-  To modify the template:
-
-  1. Edit ~browse.html~
-  2. Restart the Caddy container to see changes
-  3. Browser cache may need to be cleared for CSS/JS changes
-
-* Security
-
-  The template includes Content Security Policy (CSP) headers:
-  - ~connect-src 'self'~ - Allows fetch API for ZIP download
-  - ~script-src 'nonce-*' https://cdnjs.cloudflare.com~ - Allows inline scripts and JSZip library
-  - ~frame-src 'self'~ - Allows iframe for PDF/text preview
-  - All resources are from same origin except JSZip CDN
-
-* Dependencies
-
-  - [[https://stuk.github.io/jszip/][JSZip]] - Client-side ZIP file creation (loaded from CDN)
-
-* Browser Compatibility
-
-  - Modern browsers with ES5+ support
-  - Fetch API support required for ZIP download
-  - CSS Grid support for grid layout
+- This is a browser, not an access-control layer. Hidden dotfiles are still
+  reachable by URL; use Caddy's ~hide~, ~basic_auth~ or a proxy if needed.
+- The ZIP is assembled in browser memory, so very large selections are refused;
+  download big files individually.
+- Thumbnails depend on HTTP range requests, which Caddy's file server supports.
+- Formats the browser cannot decode (e.g. HEIC on most desktops, HEVC video in
+  some browsers, MKV/AVI) show a download card instead of a preview.
 
 * License
 
-  This template is based on Caddy's default browse template and follows the same Apache 2.0 license.
-
-* Contributing
-
-  Feel free to submit issues or pull requests for improvements.
+Apache-2.0, see ~LICENSE~.

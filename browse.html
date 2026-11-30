@@ -1,1992 +1,1532 @@
-{{ $nonce := uuidv4 -}}
-{{ $nonceAttribute := print "nonce=" (quote $nonce) -}}
-{{ $csp := printf "default-src 'none'; img-src 'self'; media-src 'self'; object-src 'self'; connect-src 'self'; base-uri 'none'; script-src 'nonce-%s' https://cdnjs.cloudflare.com; style-src 'nonce-%s'; frame-ancestors 'self'; frame-src 'self'; form-action 'self';" $nonce $nonce -}}
-{{/* To disable the Content-Security-Policy, set this to false */}}{{ $enableCsp := true -}}
-{{ if $enableCsp -}}
-  {{- .RespHeader.Set "Content-Security-Policy" $csp -}}
-{{ end -}}
-{{- define "icon"}}
-	{{- if .IsDir}}
-		{{- if .IsSymlink}}
-		<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-folder-filled" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-			<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-			<path d="M9 3a1 1 0 0 1 .608 .206l.1 .087l2.706 2.707h6.586a3 3 0 0 1 2.995 2.824l.005 .176v8a3 3 0 0 1 -2.824 2.995l-.176 .005h-14a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-11a3 3 0 0 1 2.824 -2.995l.176 -.005h4z" stroke-width="0" fill="currentColor"/>
-			<path fill="#000" d="M2.795 17.306c0-2.374 1.792-4.314 4.078-4.538v-1.104a.38.38 0 0 1 .651-.272l2.45 2.492a.132.132 0 0 1 0 .188l-2.45 2.492a.381.381 0 0 1-.651-.272V15.24c-1.889.297-3.436 1.39-3.817 3.26a2.809 2.809 0 0 1-.261-1.193Z" stroke-width=".127478"/>
-		</svg>
-		{{- else}}
-		<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-folder-filled" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-			<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-			<path d="M9 3a1 1 0 0 1 .608 .206l.1 .087l2.706 2.707h6.586a3 3 0 0 1 2.995 2.824l.005 .176v8a3 3 0 0 1 -2.824 2.995l-.176 .005h-14a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-11a3 3 0 0 1 2.824 -2.995l.176 -.005h4z" stroke-width="0" fill="currentColor"/>
-		</svg>
-		{{- end}}
-	{{- else if or (eq .Name "LICENSE") (eq .Name "README")}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-license" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11"/>
-		<path d="M9 7l4 0"/>
-		<path d="M9 11l4 0"/>
-	</svg>
-	{{- else if .HasExt ".jpg" ".jpeg" ".png" ".gif" ".webp" ".tiff" ".bmp" ".heif" ".heic" ".svg" ".avif"}}
-		{{- if eq .Tpl.Layout "grid"}}
-		<img loading="lazy" src="{{.Name | pathEscape}}">
-		{{- else}}
-		<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-photo" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-			<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-			<path d="M15 8h.01"/>
-			<path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"/>
-			<path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/>
-			<path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"/>
-		</svg>
-		{{- end}}
-	{{- else if .HasExt ".mp4" ".mov" ".m4v" ".mpeg" ".mpg" ".avi" ".ogg" ".webm" ".mkv" ".vob" ".gifv" ".3gp"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-movie" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/>
-		<path d="M8 4l0 16"/>
-		<path d="M16 4l0 16"/>
-		<path d="M4 8l4 0"/>
-		<path d="M4 16l4 0"/>
-		<path d="M4 12l16 0"/>
-		<path d="M16 8l4 0"/>
-		<path d="M16 16l4 0"/>
-	</svg>
-	{{- else if .HasExt ".mp3" ".m4a" ".aac" ".ogg" ".flac" ".wav" ".wma" ".midi" ".cda"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-music" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M6 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
-		<path d="M16 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
-		<path d="M9 17l0 -13l10 0l0 13"/>
-		<path d="M9 8l10 0"/>
-	</svg>
-	{{- else if .HasExt ".pdf"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-pdf" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"/>
-		<path d="M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6"/>
-		<path d="M17 18h2"/>
-		<path d="M20 15h-3v6"/>
-		<path d="M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z"/>
-	</svg>
-	{{- else if .HasExt ".csv" ".tsv"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-csv" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"/>
-		<path d="M7 16.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0"/>
-		<path d="M10 20.25c0 .414 .336 .75 .75 .75h1.25a1 1 0 0 0 1 -1v-1a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1h1.25a.75 .75 0 0 1 .75 .75"/>
-		<path d="M16 15l2 6l2 -6"/>
-	</svg>
-	{{- else if .HasExt ".txt" ".doc" ".docx" ".odt" ".fodt" ".rtf"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-text" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>
-		<path d="M9 9l1 0"/>
-		<path d="M9 13l6 0"/>
-		<path d="M9 17l6 0"/>
-	</svg>
-	{{- else if .HasExt ".xls" ".xlsx" ".ods" ".fods"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-spreadsheet" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>
-		<path d="M8 11h8v7h-8z"/>
-		<path d="M8 15h8"/>
-		<path d="M11 11v7"/>
-	</svg>
-	{{- else if .HasExt ".ppt" ".pptx" ".odp" ".fodp"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-presentation-analytics" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M9 12v-4"/>
-		<path d="M15 12v-2"/>
-		<path d="M12 12v-1"/>
-		<path d="M3 4h18"/>
-		<path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10"/>
-		<path d="M12 16v4"/>
-		<path d="M9 20h6"/>
-	</svg>
-	{{- else if .HasExt ".zip" ".gz" ".xz" ".tar" ".7z" ".rar" ".xz" ".zst"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-zip" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M6 20.735a2 2 0 0 1 -1 -1.735v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-1"/>
-		<path d="M11 17a2 2 0 0 1 2 2v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-2a2 2 0 0 1 2 -2z"/>
-		<path d="M11 5l-1 0"/>
-		<path d="M13 7l-1 0"/>
-		<path d="M11 9l-1 0"/>
-		<path d="M13 11l-1 0"/>
-		<path d="M11 13l-1 0"/>
-		<path d="M13 15l-1 0"/>
-	</svg>
-	{{- else if .HasExt ".deb" ".dpkg"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-debian" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M12 17c-2.397 -.943 -4 -3.153 -4 -5.635c0 -2.19 1.039 -3.14 1.604 -3.595c2.646 -2.133 6.396 -.27 6.396 3.23c0 2.5 -2.905 2.121 -3.5 1.5c-.595 -.621 -1 -1.5 -.5 -2.5"/>
-		<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
-	</svg>
-	{{- else if .HasExt ".rpm" ".exe" ".flatpak" ".appimage" ".jar" ".msi" ".apk"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-package" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/>
-		<path d="M12 12l8 -4.5"/>
-		<path d="M12 12l0 9"/>
-		<path d="M12 12l-8 -4.5"/>
-		<path d="M16 5.25l-8 4.5"/>
-	</svg>
-	{{- else if .HasExt ".ps1"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-powershell" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M4.887 20h11.868c.893 0 1.664 -.665 1.847 -1.592l2.358 -12c.212 -1.081 -.442 -2.14 -1.462 -2.366a1.784 1.784 0 0 0 -.385 -.042h-11.868c-.893 0 -1.664 .665 -1.847 1.592l-2.358 12c-.212 1.081 .442 2.14 1.462 2.366c.127 .028 .256 .042 .385 .042z"/>
-		<path d="M9 8l4 4l-6 4"/>
-		<path d="M12 16h3"/>
-	</svg>
-	{{- else if .HasExt ".py" ".pyc" ".pyo"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-python" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M12 9h-7a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h3"/>
-		<path d="M12 15h7a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-3"/>
-		<path d="M8 9v-4a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-4a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h4a2 2 0 0 0 2 -2v-4"/>
-		<path d="M11 6l0 .01"/>
-		<path d="M13 18l0 .01"/>
-	</svg>
-	{{- else if .HasExt ".bash" ".sh" ".com" ".bat" ".dll" ".so"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-script" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M17 20h-11a3 3 0 0 1 0 -6h11a3 3 0 0 0 0 6h1a3 3 0 0 0 3 -3v-11a2 2 0 0 0 -2 -2h-10a2 2 0 0 0 -2 2v8"/>
-	</svg>
-	{{- else if .HasExt ".dmg"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-finder" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M3 4m0 1a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z"/>
-		<path d="M7 8v1"/>
-		<path d="M17 8v1"/>
-		<path d="M12.5 4c-.654 1.486 -1.26 3.443 -1.5 9h2.5c-.19 2.867 .094 5.024 .5 7"/>
-		<path d="M7 15.5c3.667 2 6.333 2 10 0"/>
-	</svg>
-	{{- else if .HasExt ".iso" ".img"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-disc" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
-		<path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-		<path d="M7 12a5 5 0 0 1 5 -5"/>
-		<path d="M12 17a5 5 0 0 0 5 -5"/>
-	</svg>
-	{{- else if .HasExt ".md" ".mdown" ".markdown"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-markdown" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/>
-		<path d="M7 15v-6l2 2l2 -2v6"/>
-		<path d="M14 13l2 2l2 -2m-2 2v-6"/>
-	</svg>
-	{{- else if .HasExt ".ttf" ".otf" ".woff" ".woff2" ".eof"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-typography" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>
-		<path d="M11 18h2"/>
-		<path d="M12 18v-7"/>
-		<path d="M9 12v-1h6v1"/>
-	</svg>
-	{{- else if .HasExt ".go"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-golang" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M15.695 14.305c1.061 1.06 2.953 .888 4.226 -.384c1.272 -1.273 1.444 -3.165 .384 -4.226c-1.061 -1.06 -2.953 -.888 -4.226 .384c-1.272 1.273 -1.444 3.165 -.384 4.226z"/>
-		<path d="M12.68 9.233c-1.084 -.497 -2.545 -.191 -3.591 .846c-1.284 1.273 -1.457 3.165 -.388 4.226c1.07 1.06 2.978 .888 4.261 -.384a3.669 3.669 0 0 0 1.038 -1.921h-2.427"/>
-		<path d="M5.5 15h-1.5"/>
-		<path d="M6 9h-2"/>
-		<path d="M5 12h-3"/>
-	</svg>
-	{{- else if .HasExt ".html" ".htm"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-html" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"/>
-		<path d="M2 21v-6"/>
-		<path d="M5 15v6"/>
-		<path d="M2 18h3"/>
-		<path d="M20 15v6h2"/>
-		<path d="M13 21v-6l2 3l2 -3v6"/>
-		<path d="M7.5 15h3"/>
-		<path d="M9 15v6"/>
-	</svg>
-	{{- else if .HasExt ".js"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-js" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M3 15h3v4.5a1.5 1.5 0 0 1 -3 0"/>
-		<path d="M9 20.25c0 .414 .336 .75 .75 .75h1.25a1 1 0 0 0 1 -1v-1a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1h1.25a.75 .75 0 0 1 .75 .75"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-1"/>
-	</svg>
-	{{- else if .HasExt ".css"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-css" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"/>
-		<path d="M8 16.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0"/>
-		<path d="M11 20.25c0 .414 .336 .75 .75 .75h1.25a1 1 0 0 0 1 -1v-1a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1h1.25a.75 .75 0 0 1 .75 .75"/>
-		<path d="M17 20.25c0 .414 .336 .75 .75 .75h1.25a1 1 0 0 0 1 -1v-1a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1h1.25a.75 .75 0 0 1 .75 .75"/>
-	</svg>
-	{{- else if .HasExt ".json" ".json5" ".jsonc"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-json" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M20 16v-8l3 8v-8"/>
-		<path d="M15 8a2 2 0 0 1 2 2v4a2 2 0 1 1 -4 0v-4a2 2 0 0 1 2 -2z"/>
-		<path d="M1 8h3v6.5a1.5 1.5 0 0 1 -3 0v-.5"/>
-		<path d="M7 15a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h1a1 1 0 0 1 1 1"/>
-	</svg>
-	{{- else if .HasExt ".ts"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-ts" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-1"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M9 20.25c0 .414 .336 .75 .75 .75h1.25a1 1 0 0 0 1 -1v-1a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1h1.25a.75 .75 0 0 1 .75 .75"/>
-		<path d="M3.5 15h3"/>
-		<path d="M5 15v6"/>
-	</svg>
-	{{- else if .HasExt ".sql"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-type-sql" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-		<path d="M5 20.25c0 .414 .336 .75 .75 .75h1.25a1 1 0 0 0 1 -1v-1a1 1 0 0 0 -1 -1h-1a1 1 0 0 1 -1 -1v-1a1 1 0 0 1 1 -1h1.25a.75 .75 0 0 1 .75 .75"/>
-		<path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"/>
-		<path d="M18 15v6h2"/>
-		<path d="M13 15a2 2 0 0 1 2 2v2a2 2 0 1 1 -4 0v-2a2 2 0 0 1 2 -2z"/>
-		<path d="M14 20l1.5 1.5"/>
-	</svg>
-	{{- else if .HasExt ".db" ".sqlite" ".bak" ".mdb"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-database" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/>
-		<path d="M4 6v6a8 3 0 0 0 16 0v-6"/>
-		<path d="M4 12v6a8 3 0 0 0 16 0v-6"/>
-	</svg>
-	{{- else if .HasExt ".eml" ".email" ".mailbox" ".mbox" ".msg"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-mail" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/>
-		<path d="M3 7l9 6l9 -6"/>
-	</svg>
-	{{- else if .HasExt ".crt" ".pem" ".x509" ".cer" ".ca-bundle"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-certificate" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M15 15m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
-		<path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5"/>
-		<path d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73"/>
-		<path d="M6 9l12 0"/>
-		<path d="M6 12l3 0"/>
-		<path d="M6 15l2 0"/>
-	</svg>
-	{{- else if .HasExt ".key" ".keystore" ".jks" ".p12" ".pfx" ".pub"}}
-	<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-key" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-		<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-		<path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z"/>
-		<path d="M15 9h.01"/>
-	</svg>
-	{{- else}}
-		{{- if .IsSymlink}}
-		<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file-symlink" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-			<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-			<path d="M4 21v-4a3 3 0 0 1 3 -3h5"/>
-			<path d="M9 17l3 -3l-3 -3"/>
-			<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-			<path d="M5 11v-6a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-9.5"/>
-		</svg>
-		{{- else}}
-		<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-file" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-			<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-			<path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-			<path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/>
-		</svg>
-		{{- end}}
-	{{- end}}
-{{- end}}
+{{- /*
+  Caddy File Browser — single-file browse template.
+  Everything (markup, styles, script) lives here; Caddy needs no extra routes.
+  Data comes from Caddy's browse template context; ZIP traversal uses Caddy's
+  JSON listing (Accept: application/json).
+*/ -}}
+{{- $nonce := uuidv4 -}}
+{{- $csp := printf "default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self'; script-src 'nonce-%s'; style-src 'nonce-%s'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'" $nonce $nonce -}}
+{{- .RespHeader.Set "Content-Security-Policy" $csp -}}
 <!DOCTYPE html>
-<html>
-	<head>
-		<title>{{html .Name}}</title>
-		<link rel="canonical" href="{{.Path}}/"  />
-		<meta charset="utf-8">
-		<meta name="color-scheme" content="light dark">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style {{ $nonceAttribute }}>
-* { padding: 0; margin: 0; box-sizing: border-box; }
-
-body {
-	font-family: Inter, system-ui, sans-serif;
-	font-size: 16px;
-	text-rendering: optimizespeed;
-	background-color: #f3f6f7;
-	min-height: 100vh;
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="same-origin">
+<link rel="icon" href="data:,">
+<title>{{html .Name}}</title>
+<script nonce="{{$nonce}}">document.documentElement.classList.add('js')</script>
+<style nonce="{{$nonce}}">
+:root {
+  --fg: #1c1c1e;
+  --fg2: rgba(28, 28, 30, .6);
+  --bg: #eef1f8;
+  --b1: rgba(110, 160, 255, .55);
+  --b2: rgba(255, 140, 200, .42);
+  --b3: rgba(100, 225, 200, .42);
+  --glass: rgba(255, 255, 255, .5);
+  --glass-strong: rgba(255, 255, 255, .82);
+  --rim: rgba(255, 255, 255, .95);
+  --rim2: rgba(255, 255, 255, .35);
+  --shadow: 0 12px 40px -12px rgba(30, 45, 90, .28), 0 2px 8px rgba(30, 45, 90, .06);
+  --field: rgba(120, 125, 140, .12);
+  --hover: rgba(255, 255, 255, .55);
+  --tile: rgba(255, 255, 255, .42);
+  --line: rgba(60, 60, 67, .1);
+  --accent: #0a7cff;
+  --accent-soft: rgba(10, 124, 255, .14);
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
 }
-
-img,
-svg {
-	vertical-align: middle;
-	z-index: 1;
-}
-
-img {
-	max-width: 100%;
-	max-height: 100%;
-	border-radius: 5px;
-}
-
-td img {
-	max-width: 1.5em;
-	max-height: 2em;
-	object-fit: cover;
-}
-
-body,
-a,
-svg,
-.layout.current,
-.layout.current svg,
-.go-up {
-	color: #333;
-	text-decoration: none;
-}
-
-#layout-list, #layout-grid {
-	cursor: pointer;
-}
-
-.wrapper {
-	max-width: 1200px;
-	margin-left: auto;
-	margin-right: auto;
-}
-
-header,
-.meta {
-	padding-left: 5%;
-	padding-right: 5%;
-}
-
-td a {
-	color: #006ed3;
-	text-decoration: none;
-}
-
-td a:hover {
-	color: #0095e4;
-}
-
-td a:visited {
-	color: #800080;
-}
-
-td a:visited:hover {
-	color: #b900b9;
-}
-
-th:first-child,
-td:first-child {
-	width: 5%;
-}
-
-th:last-child,
-td:last-child {
-	width: 5%;
-}
-
-.size,
-.timestamp {
-	font-size: 14px;
-}
-
-.grid .size {
-	font-size: 12px;
-	margin-top: .5em;
-	color: #496a84;
-}
-
-header {
-	padding-top: 15px;
-	padding-bottom: 15px;
-	box-shadow: 0px 0px 20px 0px rgb(0 0 0 / 10%);
-}
-
-.breadcrumbs {
-	text-transform: uppercase;
-	font-size: 10px;
-	letter-spacing: 1px;
-	color: #939393;
-	margin-bottom: 5px;
-	padding-left: 3px;
-}
-
-h1 {
-	font-size: 20px;
-	font-family: Poppins, system-ui, sans-serif;
-	font-weight: normal;
-	white-space: nowrap;
-	overflow-x: hidden;
-	text-overflow: ellipsis;
-	color: #c5c5c5;
-}
-
-h1 a,
-th a {
-	color: #000;
-}
-
-h1 a {
-	padding: 0 3px;
-	margin: 0 1px;
-}
-
-h1 a:hover {
-	background: #ffffc4;
-}
-
-h1 a:first-child {
-	margin: 0;
-}
-
-header,
-main {
-	background-color: white;
-}
-
-main {
-	margin: 3em auto 0;
-	border-radius: 5px;
-	box-shadow: 0 2px 5px 1px rgb(0 0 0 / 5%);
-}
-
-.meta {
-	display: flex;
-	gap: 1em;
-	font-size: 14px;
-	border-bottom: 1px solid #e5e9ea;
-	padding-top: 1em;
-	padding-bottom: 1em;
-}
-
-#summary {
-	display: flex;
-	gap: 1em;
-	align-items: center;
-	margin-right: auto;
-}
-
-.action-button {
-	padding: 0.4em 0.8em;
-	border: 1px solid #CCC;
-	border-radius: 5px;
-	background-color: transparent;
-	color: #496a84;
-	cursor: pointer;
-	font-family: inherit;
-	font-size: 14px;
-	transition: all 0.15s;
-}
-
-.action-button:hover {
-	background-color: #f4f9fd;
-	border-color: #006ed3;
-	color: #006ed3;
-}
-
-.action-button:disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
-}
-
-.file-checkbox {
-	width: 16px;
-	height: 16px;
-	cursor: pointer;
-	margin: 0;
-	vertical-align: middle;
-	visibility: hidden;
-}
-
-.file-checkbox.visible {
-	visibility: visible;
-}
-
-/* Checkbox cell for table layout */
-.checkbox-cell {
-	width: 30px;
-	text-align: center;
-}
-
-/* Grid layout checkbox positioning */
-.grid .entry .file-checkbox {
-	display: inline-block;
-	margin-right: 8px;
-}
-
-.selection-controls {
-	display: none;
-	gap: 0.5em;
-	align-items: center;
-}
-
-.selection-controls.active {
-	display: flex;
-}
-
-.filter-container {
-	position: relative;
-	display: inline-block;
-	margin-left: 1em;
-}
-
-#search-icon {
-	color: #777;
-	position: absolute;
-	height: 1em;
-	top: .6em;
-	left: .5em;
-}
-
-#filter {
-	padding: .5em 1em .5em 2.5em;
-	border: none;
-	border: 1px solid #CCC;
-	border-radius: 5px;
-	font-family: inherit;
-	position: relative;
-	z-index: 2;
-	background: none;
-}
-
-.layout,
-.layout svg {
-	color: #9a9a9a;
-}
-
-table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-tbody tr,
-tbody tr a,
-.entry a {
-	transition: all .15s;
-}
-
-tbody tr:hover,
-.grid .entry a:hover {
-	background-color: #f4f9fd;
-}
-
-th,
-td {
-	text-align: left;
-}
-
-th {
-	position: sticky;
-	top: 0;
-	background: white;
-	white-space: nowrap;
-	z-index: 2;
-	text-transform: uppercase;
-	font-size: 14px;
-	letter-spacing: 1px;
-	padding: .75em 0;
-}
-
-td {
-	white-space: nowrap;
-}
-
-td:nth-child(2) {
-	width: 75%;
-}
-
-td:nth-child(2) a {
-	padding: 1em 0;
-	display: block;
-}
-
-td:nth-child(3),
-th:nth-child(3) {
-	padding: 0 20px 0 20px;
-	min-width: 150px;
-}
-
-td .go-up {
-	text-transform: uppercase;
-	font-size: 12px;
-	font-weight: bold;
-}
-
-.name,
-.go-up {
-	word-break: break-all;
-	overflow-wrap: break-word;
-	white-space: pre-wrap;
-}
-
-.listing .icon-tabler {
-	color: #454545;
-}
-
-.listing .icon-tabler-folder-filled {
-	color: #ffb900 !important;
-}
-
-.sizebar {
-	position: relative;
-	padding: 0.25rem 0.5rem;
-	display: flex;
-}
-
-.sizebar-bar {
-	background-color: #dbeeff;
-	position: absolute;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	z-index: 0;
-	height: 100%;
-	pointer-events: none;
-}
-
-.sizebar-text {
-	position: relative;
-	z-index: 1;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(16em, 1fr));
-	gap: 2px;
-}
-
-.grid .entry {
-	position: relative;
-	width: 100%;
-}
-
-.grid .entry a {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	padding: 1.5em;
-	height: 100%;
-}
-
-.grid .entry svg {
-	width: 75px;
-	height: 75px;
-}
-
-.grid .entry img {
-	max-height: 200px;
-	object-fit: cover;
-}
-
-.grid .entry .name {
-	margin-top: 1em;
-}
-
-footer {
-	padding: 40px 20px;
-	font-size: 12px;
-	text-align: center;
-}
-
-.caddy-logo {
-	display: inline-block;
-	height: 2.5em;
-	margin: 0 auto;
-}
-
-@media (max-width: 600px) {
-	.hideable {
-		display: none;
-	}
-
-	td:nth-child(2) {
-		width: auto;
-	}
-
-	th:nth-child(3),
-	td:nth-child(3) {
-		padding-right: 5%;
-		text-align: right;
-	}
-
-	h1 {
-		color: #000;
-	}
-
-	h1 a {
-		margin: 0;
-	}
-
-	#filter {
-		max-width: 100px;
-	}
-
-	.grid .entry {
-		max-width: initial;
-	}
-}
-
-
 @media (prefers-color-scheme: dark) {
-	html {
-		background: black; /* overscroll */
-	}
-
-	body {
-		background: linear-gradient(180deg, rgb(34 50 66) 0%, rgb(26 31 38) 100%);
-		background-attachment: fixed;
-	}
-
-	body,
-	a,
-	svg,
-	.layout.current,
-	.layout.current svg,
-	.go-up {
-		color: #ccc;
-	}
-
-	h1 a,
-	th a {
-		color: white;
-	}
-
-	h1 {
-		color: white;
-	}
-
-	h1 a:hover {
-		background: hsl(213deg 100% 73% / 20%);
-	}
-
-	header,
-	main,
-	.grid .entry {
-		background-color: #101720;
-	}
-
-	tbody tr:hover,
-	.grid .entry a:hover {
-		background-color: #162030;
-		color: #fff;
-	}
-
-	th {
-		background-color: #18212c;
-	}
-
-	td a,
-	.listing .icon-tabler {
-		color: #abc8e3;
-	}
-
-	td a:hover,
-	td a:hover .icon-tabler {
-		color: white;
-	}
-
-	td a:visited {
-		color: #cd53cd;
-	}
-
-	td a:visited:hover {
-		color: #f676f6;
-	}
-
-	#search-icon {
-		color: #7798c4;
-	}
-
-	#filter {
-		color: #ffffff;
-		border: 1px solid #29435c;
-	}
-
-	.meta {
-		border-bottom: 1px solid #222e3b;
-	}
-
-	.action-button {
-		border-color: #29435c;
-		color: #abc8e3;
-	}
-
-	.action-button:hover {
-		background-color: #162030;
-		border-color: #7798c4;
-		color: #fff;
-	}
-
-	.sizebar-bar {
-		background-color: #1f3549;
-	}
-
-	.grid .entry a {
-		background-color: #080b0f;
-	}
-
-	#Wordmark path,
-	#R path {
-		fill: #ccc !important;
-	}
-	#R circle {
-		stroke: #ccc !important;
-	}
+  :root {
+    --fg: #f2f2f7;
+    --fg2: rgba(235, 235, 245, .6);
+    --bg: #0a0c14;
+    --b1: rgba(60, 95, 220, .42);
+    --b2: rgba(170, 60, 150, .3);
+    --b3: rgba(20, 150, 130, .28);
+    --glass: rgba(40, 42, 56, .46);
+    --glass-strong: rgba(70, 72, 90, .82);
+    --rim: rgba(255, 255, 255, .28);
+    --rim2: rgba(255, 255, 255, .06);
+    --shadow: 0 14px 44px -12px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .25);
+    --field: rgba(120, 120, 140, .2);
+    --hover: rgba(255, 255, 255, .09);
+    --tile: rgba(255, 255, 255, .06);
+    --line: rgba(255, 255, 255, .08);
+    --accent: #3d9bff;
+    --accent-soft: rgba(61, 155, 255, .2);
+  }
 }
 
-/* Media Viewer Modal Styles */
-.media-modal {
-	display: none;
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: rgba(0, 0, 0, 0.95);
-	z-index: 10000;
-	justify-content: center;
-	align-items: center;
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 14px/1.45 var(--ui);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42vmax 42vmax at 8% -4%, var(--b1), transparent 70%),
+    radial-gradient(36vmax 36vmax at 96% 18%, var(--b2), transparent 70%),
+    radial-gradient(48vmax 48vmax at 55% 112%, var(--b3), transparent 70%);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ic {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
 }
 
-.media-modal.active {
-	display: flex;
+/* ---------- Liquid glass ---------- */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--rim2);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(155deg, var(--rim), var(--rim2) 32%, transparent 55%, var(--rim2) 80%, var(--rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
-.modal-content {
-	position: relative;
-	max-width: 95%;
-	max-height: 95%;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; min-width: 36px; padding: 0 10px;
+  border: 0; border-radius: 999px; background: transparent;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s, transform .1s;
 }
+.btn:hover { background: var(--hover); }
+.btn:active { transform: scale(.96); }
+.btn:disabled { opacity: .4; pointer-events: none; }
+.btn.on { background: var(--accent-soft); color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; padding: 0 16px; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.modal-media-container {
-	max-width: 100%;
-	max-height: calc(95vh - 60px);
-	display: flex;
-	justify-content: center;
-	align-items: center;
+/* ---------- Top bar ---------- */
+.top {
+  position: sticky; top: 12px; z-index: 20;
+  display: flex; align-items: center; gap: 8px;
+  max-width: 1280px; margin: 12px auto 0; padding: 6px;
+  border-radius: 999px;
 }
-
-.modal-media-container img,
-.modal-media-container video {
-	max-width: 100%;
-	max-height: calc(95vh - 60px);
-	object-fit: contain;
+.wrap { margin: 0 16px; }
+.crumbs {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 2px;
+  overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+  padding-left: 2px;
 }
-
-.modal-close {
-	position: absolute;
-	top: 20px;
-	right: 30px;
-	color: #fff;
-	font-size: 40px;
-	font-weight: bold;
-	background: none;
-	border: none;
-	cursor: pointer;
-	z-index: 10001;
-	padding: 0;
-	width: 50px;
-	height: 50px;
-	line-height: 50px;
-	transition: opacity 0.2s;
+.crumbs::-webkit-scrollbar { display: none; }
+.crumbs a, .crumbs span {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 10px; border-radius: 999px;
 }
+.crumbs a { color: var(--fg2); }
+.crumbs a:hover { background: var(--hover); color: var(--fg); }
+.crumbs span { font-weight: 600; }
+.crumbs .sep { width: 14px; height: 14px; opacity: .35; flex: none; }
+.crumbs .home { padding: 0 9px; }
 
-.modal-close:hover,
-.modal-close:focus {
-	opacity: 0.7;
+.tools { display: none; align-items: center; gap: 4px; }
+.js .tools { display: flex; }
+.search {
+  display: flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px; border-radius: 999px;
+  background: var(--field); color: var(--fg2);
 }
-
-.modal-open-new {
-	position: absolute;
-	top: 20px;
-	right: 90px;
-	color: #fff;
-	font-size: 32px;
-	font-weight: bold;
-	background: none;
-	border: none;
-	cursor: pointer;
-	z-index: 10001;
-	padding: 0;
-	width: 50px;
-	height: 50px;
-	line-height: 50px;
-	transition: opacity 0.2s;
+.search .ic { width: 17px; height: 17px; }
+.search input {
+  width: 170px; border: 0; outline: 0; background: transparent;
+  font: inherit; color: var(--fg);
 }
-
-.modal-open-new:hover,
-.modal-open-new:focus {
-	opacity: 0.7;
+.search input::-webkit-search-cancel-button { display: none; }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: var(--field); }
+.seg .btn { height: 30px; min-width: 34px; padding: 0 8px; }
+.seg .btn.on { background: var(--glass-strong); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 30;
+  min-width: 190px; padding: 6px; border-radius: 20px;
+  background: var(--glass-strong);
+  animation: pop .16s ease-out;
 }
-
-.modal-nav {
-	position: absolute;
-	top: 50%;
-	transform: translateY(-50%);
-	color: #fff;
-	font-size: 60px;
-	font-weight: bold;
-	background: none;
-	border: none;
-	cursor: pointer;
-	padding: 20px;
-	z-index: 10001;
-	transition: opacity 0.2s;
-	user-select: none;
+.menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 8px 12px; border: 0; border-radius: 13px;
+  background: transparent; text-align: left; cursor: pointer;
 }
+.menu button:hover { background: var(--hover); }
+.menu button .ic { width: 16px; height: 16px; color: var(--accent); visibility: hidden; }
+.menu button.on .ic { visibility: visible; }
+.menu hr { border: 0; height: 1px; background: var(--line); margin: 5px 8px; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 
-.modal-nav:hover,
-.modal-nav:focus {
-	opacity: 0.7;
+/* ---------- Listing ---------- */
+main { max-width: 1280px; margin: 0 auto; padding: 0 0 120px; }
+.summary { margin: 18px 8px 10px; color: var(--fg2); font-size: 13px; }
+.items { list-style: none; margin: 0; padding: 0; }
+.thumb {
+  --k: #8e94a3;
+  position: relative;
+  display: grid; place-items: center;
+  overflow: hidden;
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 15%, transparent);
 }
-
-.modal-prev {
-	left: 20px;
+.thumb img, .thumb video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .3s;
 }
-
-.modal-next {
-	right: 20px;
+.thumb.loaded img, .thumb.loaded video { opacity: 1; }
+[data-kind=folder] .thumb { --k: #3b82f6; }
+[data-kind=image] .thumb { --k: #10b981; }
+[data-kind=video] .thumb { --k: #8b5cf6; }
+[data-kind=audio] .thumb { --k: #ec4899; }
+[data-kind=pdf] .thumb { --k: #ef4444; }
+[data-kind=text] .thumb { --k: #64748b; }
+[data-kind=archive] .thumb { --k: #f59e0b; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { color: var(--fg2); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.info { display: contents; }
+.check {
+  display: none; place-items: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--fg2); color: #fff;
+  background: rgba(255,255,255,.25);
 }
+.check .ic { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
+.selecting .check { display: grid; }
+.item.sel .check { background: var(--accent); border-color: var(--accent); }
+.item.sel .check .ic { opacity: 1; }
 
-.modal-info {
-	color: #fff;
-	text-align: center;
-	margin-top: 20px;
-	display: flex;
-	gap: 20px;
-	justify-content: center;
-	flex-wrap: wrap;
+/* list */
+.items.list {
+  position: relative; padding: 6px; border-radius: 26px;
 }
-
-.modal-filename {
-	font-weight: bold;
+.items.list .item a {
+  display: grid; align-items: center; gap: 12px;
+  grid-template-columns: 40px minmax(0, 1fr) 92px 130px;
+  padding: 7px 14px 7px 8px; border-radius: 18px;
+  transition: background .12s;
 }
-
-.modal-counter {
-	opacity: 0.8;
+.items.list .item { position: relative; }
+.items.list .item + .item::before {
+  content: ""; position: absolute; top: 0; left: 62px; right: 14px;
+  height: 1px; background: var(--line); pointer-events: none;
 }
+.selecting .items.list .item + .item::before { left: 96px; }
+.size:empty { display: none; }
+.items.list .item a:hover { background: var(--hover); }
+.selecting .items.list .item a { grid-template-columns: 22px 40px minmax(0, 1fr) 92px 130px; }
+.items.list .thumb { width: 40px; height: 40px; border-radius: 11px; }
+.items.list .size { text-align: right; }
+.items.list .time { text-align: right; }
+.items.list .item.sel a { background: var(--accent-soft); }
 
-@media (max-width: 768px) {
-	.modal-nav {
-		font-size: 40px;
-		padding: 10px;
-	}
-
-	.modal-close {
-		font-size: 30px;
-		width: 40px;
-		height: 40px;
-		line-height: 40px;
-		top: 10px;
-		right: 10px;
-	}
-
-	.modal-open-new {
-		font-size: 24px;
-		width: 40px;
-		height: 40px;
-		line-height: 40px;
-		top: 10px;
-		right: 60px;
-	}
+/* grid */
+.items.grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
 }
+.items.grid .item a {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100%; padding: 7px; border-radius: 22px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform .18s, box-shadow .18s, background .18s;
+}
+.items.grid .item a:hover {
+  transform: translateY(-2px);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow);
+}
+.items.grid .thumb { width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.items.grid .thumb > .ic { width: 38%; height: 38%; stroke-width: 1.4; }
+.items.grid [data-kind=folder] .thumb {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--k) 26%, transparent), color-mix(in srgb, var(--k) 9%, transparent));
+}
+.items.grid .name {
+  margin: 8px 5px 0; font-size: 13px; font-weight: 500; line-height: 1.3;
+  white-space: normal; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.items.grid .info { display: flex; margin: 3px 5px 2px; }
+.items.grid .meta { font-size: 11.5px; }
+.items.grid .time { display: none; }
+.items.grid [data-dir] .time { display: inline; }
+.items.grid .check { position: absolute; top: 14px; left: 14px; z-index: 2; box-shadow: 0 1px 4px rgba(0,0,0,.25); border-color: #fff; }
+.items.grid .item.sel a { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.empty { text-align: center; color: var(--fg2); padding: 60px 0; }
 
+/* selection bar */
+.selbar {
+  position: fixed; left: 50%; z-index: 40;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 18px; border-radius: 999px;
+  animation: rise .22s ease-out;
+}
+.selbar .count { margin-right: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prog { width: 90px; height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; margin-right: 8px; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .2s; }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* ---------- Viewer ---------- */
+.viewer {
+  --glass: rgba(58, 58, 68, .45);
+  --glass-strong: rgba(70, 70, 82, .9);
+  --rim: rgba(255, 255, 255, .32);
+  --rim2: rgba(255, 255, 255, .07);
+  --hover: rgba(255, 255, 255, .12);
+  --fg: #f5f5f7;
+  --fg2: rgba(235, 235, 245, .62);
+  --shadow: 0 10px 34px -10px rgba(0, 0, 0, .6);
+  position: fixed; inset: 0; z-index: 100;
+  color: var(--fg);
+  background: rgba(6, 6, 10, .93);
+  -webkit-backdrop-filter: blur(30px) saturate(140%);
+  backdrop-filter: blur(30px) saturate(140%);
+  animation: fade .2s ease-out;
+  overscroll-behavior: contain;
+}
+@keyframes fade { from { opacity: 0; } }
+.v-stage { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; }
+.m-image .v-stage { touch-action: none; cursor: grab; }
+.m-image .v-stage:active { cursor: grabbing; }
+.m-pdf .v-stage, .m-text .v-stage {
+  top: calc(72px + env(safe-area-inset-top)); left: 12px; right: 12px; bottom: 12px;
+}
+.v-img {
+  position: absolute; left: 50%; top: 50%;
+  max-width: none; user-select: none; -webkit-user-select: none;
+  -webkit-user-drag: none; -webkit-touch-callout: none;
+  transform: translate(-50%, -50%);
+}
+.v-img.ph { filter: blur(10px); }
+.v-img.anim { transition: width .25s ease, height .25s ease, transform .25s ease, filter .3s; }
+.v-video { width: 100%; height: 100%; object-fit: contain; outline: 0; background: transparent; }
+.v-doc { width: 100%; height: 100%; border: 0; border-radius: 16px; background: #fff; }
+.v-text {
+  width: 100%; height: 100%; margin: 0; overflow: auto;
+  padding: 20px 24px; border-radius: 18px;
+  background: rgba(22, 22, 28, .75);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+  white-space: pre-wrap; word-break: break-word; tab-size: 4;
+  user-select: text; color: #e9e9ee;
+}
+.v-card {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 32px 28px 26px; border-radius: 30px; text-align: center;
+}
+.v-card .big {
+  display: grid; place-items: center;
+  width: 96px; height: 96px; border-radius: 26px;
+  background: linear-gradient(150deg, rgba(236, 72, 153, .5), rgba(139, 92, 246, .35));
+}
+.v-card .big .ic { width: 46px; height: 46px; stroke-width: 1.5; }
+.v-card .title { font-size: 16px; font-weight: 600; word-break: break-word; }
+.v-card p { margin: 0; color: var(--fg2); }
+.v-card audio { width: 100%; }
+
+.v-top {
+  position: absolute; z-index: 2;
+  top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+.v-top > * { pointer-events: auto; }
+.v-pill {
+  position: relative;
+  display: flex; align-items: center; gap: 2px;
+  min-height: 48px; padding: 6px; border-radius: 999px;
+}
+.v-info { min-width: 0; padding-right: 18px; }
+.v-title { min-width: 0; padding-left: 4px; }
+.v-title b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-title small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.v-tools { flex: none; }
+.v-tools .btn { height: 36px; }
+.v-zoom { min-width: 58px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.v-tools .grp { display: flex; align-items: center; gap: 2px; }
+.v-tools .grp.opt, .m-image .grp.end, .m-video .grp.end, .m-audio .grp.end {
+  margin-left: 2px; padding-left: 4px; box-shadow: -1px 0 0 rgba(255,255,255,.14);
+}
+.v-nav {
+  position: absolute; z-index: 2; top: 50%;
+  width: 50px; height: 50px; margin-top: -25px; border-radius: 50%; padding: 0;
+  transition: opacity .25s, background .15s;
+}
+.v-nav.prev { left: 16px; }
+.v-nav.next { right: 16px; }
+.v-nav .ic { width: 24px; height: 24px; }
+.m-pdf .v-nav, .m-text .v-nav { display: none; }
+.viewer.idle .v-top, .viewer.idle .v-nav { opacity: 0; pointer-events: none; }
+.viewer.idle .v-top { transform: translateY(-8px); }
+.viewer.idle { cursor: none; }
+.spin {
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: 34px; height: 34px; margin: -17px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.18); border-top-color: #fff;
+  animation: rot .8s linear infinite;
+  pointer-events: none;
+}
+@keyframes rot { to { transform: rotate(1turn); } }
+.toast {
+  position: absolute; left: 50%; z-index: 3;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 9px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+  animation: rise .2s ease-out;
+}
+.only-image, .only-media, .only-video { display: none !important; }
+.m-image .only-image, .m-video .only-video, .m-video .only-media, .m-audio .only-media { display: flex !important; }
+
+@media (hover: none) {
+  .m-image .v-nav { display: none; }
+}
+@media (max-width: 760px) {
+  .wrap { margin: 0 10px; }
+  .top { flex-wrap: wrap; border-radius: 26px; top: 8px; margin-top: 8px; }
+  .crumbs { flex-basis: 100%; }
+  .tools { flex: 1; }
+  .search { flex: 1; min-width: 0; }
+  .search input { width: 100%; }
+  .btn .lbl { display: none; }
+  .items.list .item a, .selecting .items.list .item a {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto auto; row-gap: 1px;
+    padding: 8px 10px 8px 8px;
+  }
+  .selecting .items.list .item a { grid-template-columns: 22px 44px minmax(0, 1fr); }
+  .items.list .check { grid-row: span 2; }
+  .items.list .thumb { grid-row: span 2; width: 44px; height: 44px; }
+  .items.list .name { align-self: end; }
+  .items.list .info { display: flex; gap: 10px; grid-column: -2 / -1; grid-row: 2; align-self: start; }
+  .items.list .meta { font-size: 12px; text-align: left; }
+  .items.grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+  .items.grid .item a { padding: 5px; border-radius: 18px; }
+  .items.grid .thumb { border-radius: 14px; }
+  .items.grid .check { top: 11px; left: 11px; }
+  .v-tools .grp.opt, .v-tools .grp.opt-m { display: none !important; }
+  .m-image .grp.end { box-shadow: none; margin: 0; padding: 0; }
+  .v-info { flex: 1; }
+  .v-nav { width: 44px; height: 44px; margin-top: -22px; }
+  .v-nav.prev { left: 8px; }
+  .v-nav.next { right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
-{{- if eq .Layout "grid"}}
-<style {{ $nonceAttribute }}>.wrapper { max-width: none; } main { margin-top: 1px; }</style>
-{{- end}}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
-	<header>
-		<div class="wrapper">
-			<div class="breadcrumbs">Folder Path</div>
-				<h1>
-					{{range $i, $crumb := .Breadcrumbs}}<a href="{{html $crumb.Link}}">{{html $crumb.Text}}</a>{{if ne $i 0}}/{{end}}{{end}}
-				</h1>
-			</div>
-		</header>
-		<div class="wrapper">
-			<main>
-				<div class="meta">
-					<div id="summary">
-						<span class="meta-item">
-							<b>{{.NumDirs}}</b> director{{if eq 1 .NumDirs}}y{{else}}ies{{end}}
-						</span>
-						<span class="meta-item">
-							<b>{{.NumFiles}}</b> file{{if ne 1 .NumFiles}}s{{end}}
-						</span>
-						<span class="meta-item">
-							<b>{{.HumanTotalFileSize}}</b> total
-						</span>
-						{{- if ne 0 .Limit}}
-						<span class="meta-item">
-							(of which only <b>{{.Limit}}</b> are displayed)
-						</span>
-						{{- end}}
-					</div>
-					<button id="toggle-select-btn" class="action-button">Select</button>
-					<div id="selection-controls" class="selection-controls">
-						<button id="select-all-btn" class="action-button">Select All</button>
-						<button id="deselect-all-btn" class="action-button">Deselect All</button>
-						<button id="download-selected-btn" class="action-button">Download Selected</button>
-						<button id="cancel-select-btn" class="action-button">Cancel</button>
-					</div>
-					<a id="layout-list" class='layout{{if eq $.Layout "list" ""}}current{{end}}'>
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-list" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-							<path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/>
-							<path d="M4 14m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/>
-						</svg>
-						List
-					</a>
-					<a id="layout-grid" class='layout{{if eq $.Layout "grid"}}current{{end}}'>
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-							<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
-							<path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
-							<path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
-							<path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>
-						</svg>
-						Grid
-					</a>
-					{{- if and (eq .Layout "grid") (eq .Sort "name") (ne .Order "asc")}}
-					<a href="?sort=name&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<text x="2" y="10" font-size="9" fill="currentColor">Z</text>
-							<text x="2" y="20" font-size="9" fill="currentColor">A</text>
-							<path d="M13 4v12"></path>
-							<path d="M12 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- else if and (eq .Layout "grid") (eq .Sort "name") (ne .Order "desc")}}
-					<a href="?sort=name&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<text x="2" y="10" font-size="9" fill="currentColor">A</text>
-							<text x="2" y="20" font-size="9" fill="currentColor">Z</text>
-							<path d="M13 4v12"></path>
-							<path d="M12 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- else if and (eq .Layout "grid")}}
-					<a href="?sort=name&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<text x="2" y="20" font-size="9" fill="currentColor">A</text>
-							<text x="2" y="10" font-size="9" fill="currentColor">Z</text>
-							<path d="M13 4v12"></path>
-							<path d="M12 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- end}}
-					{{- if and (eq .Layout "grid") (eq .Sort "size") (ne .Order "asc")}}
-					<a href="?sort=size&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<rect x="2" y="4" width="4" height="3" rx="0.4" ry="0.4"></rect>
-							<rect x="2" y="10" width="8" height="3" rx="0.4" ry="0.4"></rect>
-							<rect x="2" y="16" width="12" height="3" rx="0.4" ry="0.4"></rect>
-							<path d="M18 4v12"></path>
-							<path d="M17 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- else if and (eq .Layout "grid") (eq .Sort "size") (ne .Order "desc")}}
-					<a href="?sort=size&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<rect x="2" y="4" width="12" height="3" rx="0.4" ry="0.4"></rect>
-							<rect x="2" y="10" width="8" height="3" rx="0.4" ry="0.4"></rect>
-							<rect x="2" y="16" width="4" height="3" rx="0.4" ry="0.4"></rect>
-							<path d="M18 4v12"></path>
-							<path d="M17 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- else if and (eq .Layout "grid")}}
-					<a href="?sort=size&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<rect x="2" y="4" width="4" height="3" rx="0.4" ry="0.4"></rect>
-							<rect x="2" y="10" width="8" height="3" rx="0.4" ry="0.4"></rect>
-							<rect x="2" y="16" width="12" height="3" rx="0.4" ry="0.4"></rect>
-							<path d="M18 4v12"></path>
-							<path d="M17 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- end}}
-					{{- if and (eq .Layout "grid") (eq .Sort "time") (ne .Order "asc")}}
-					<a href="?sort=time&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<circle cx="9" cy="11" r="8"></circle>
-							<line x1="9" y1="12" x2="9" y2="7" stroke-linecap="round"></line>
-							<line x1="9" y1="12" x2="12" y2="12" stroke-linecap="round"></line>
-							<path d="M20 4v12"></path>
-							<path d="M19 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- else if and (eq .Layout "grid") (eq .Sort "time") (ne .Order "desc")}}
-					<a href="?sort=time&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<circle cx="9" cy="11" r="8"></circle>
-							<line x1="9" y1="12" x2="9" y2="7" stroke-linecap="round"></line>
-							<line x1="9" y1="12" x2="12" y2="12" stroke-linecap="round"></line>
-							<path d="M20 4v12"></path>
-							<path d="M19 5l1 -2l1 2"></path>
-						</svg>
-					</a>
-					{{- else if and (eq .Layout "grid")}}
-					<a href="?sort=time&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}&layout=grid">
-						<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-layout-grid" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-							<circle cx="9" cy="11" r="8"></circle>
-							<line x1="9" y1="12" x2="9" y2="7" stroke-linecap="round"></line>
-							<line x1="9" y1="12" x2="12" y2="12" stroke-linecap="round"></line>
-							<path d="M20 4v12"></path>
-							<path d="M19 16l1 2l1 -2"></path>
-						</svg>
-					</a>
-					{{- end}}
-				</div>
-				<div class='listing{{if eq .Layout "grid"}} grid{{end}}'>
-				{{- if eq .Layout "grid"}}
-				{{- range .Items}}
-				<div class="entry" data-url="{{html .URL}}" data-name="{{html .Name}}" data-is-dir="{{.IsDir}}">
-					<input type="checkbox" class="file-checkbox">
-					<a href="{{html .URL}}" title='{{html (.HumanModTime "January 2, 2006 at 15:04:05")}}'>
-						{{template "icon" .}}
-						<div class="name">{{html .Name}}</div>
-						<div class="size">{{.HumanSize}}</div>
-					</a>
-				</div>
-				{{- end}}
-				{{- else}}
-				<table aria-describedby="summary">
-					<thead>
-					<tr>
-						<th></th>
-						<th>
-							{{- if and (eq .Sort "namedirfirst") (ne .Order "desc")}}
-							<a href="?sort=namedirfirst&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}" class="icon">
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M18 14l-6 -6l-6 6h12"/>
-								</svg>
-							</a>
-							{{- else if and (eq .Sort "namedirfirst") (ne .Order "asc")}}
-							<a href="?sort=namedirfirst&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}" class="icon">
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-down" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M6 10l6 6l6 -6h-12"/>
-								</svg>
-							</a>
-							{{- else}}
-							<a href="?sort=namedirfirst&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}" class="icon sort">
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M18 14l-6 -6l-6 6h12"/>
-								</svg>
-							</a>
-							{{- end}}
-
-							{{- if and (eq .Sort "name") (ne .Order "desc")}}
-							<a href="?sort=name&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Name
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M18 14l-6 -6l-6 6h12"/>
-								</svg>
-							</a>
-							{{- else if and (eq .Sort "name") (ne .Order "asc")}}
-							<a href="?sort=name&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Name
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-down" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M6 10l6 6l6 -6h-12"/>
-								</svg>
-							</a>
-							{{- else}}
-							<a href="?sort=name&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Name
-							</a>
-							{{- end}}
-
-							<div class="filter-container">
-								<svg id="search-icon" xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
-									<path d="M21 21l-6 -6"/>
-								</svg>
-								<input type="search" placeholder="Search" id="filter">
-							</div>
-						</th>
-						<th>
-							{{- if and (eq .Sort "size") (ne .Order "desc")}}
-							<a href="?sort=size&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Size
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M18 14l-6 -6l-6 6h12"/>
-								</svg>
-							</a>
-							{{- else if and (eq .Sort "size") (ne .Order "asc")}}
-							<a href="?sort=size&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Size
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-down" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M6 10l6 6l6 -6h-12"/>
-								</svg>
-							</a>
-							{{- else}}
-							<a href="?sort=size&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Size
-							</a>
-							{{- end}}
-						</th>
-						<th class="hideable">
-							{{- if and (eq .Sort "time") (ne .Order "desc")}}
-							<a href="?sort=time&order=desc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Modified
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M18 14l-6 -6l-6 6h12"/>
-								</svg>
-							</a>
-							{{- else if and (eq .Sort "time") (ne .Order "asc")}}
-							<a href="?sort=time&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Modified
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-caret-down" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M6 10l6 6l6 -6h-12"/>
-								</svg>
-							</a>
-							{{- else}}
-							<a href="?sort=time&order=asc{{if ne 0 .Limit}}&limit={{.Limit}}{{end}}{{if ne 0 .Offset}}&offset={{.Offset}}{{end}}">
-								Modified
-							</a>
-							{{- end}}
-						</th>
-						<th class="hideable"></th>
-					</tr>
-					</thead>
-					<tbody>
-					{{- if .CanGoUp}}
-					<tr>
-						<td></td>
-						<td>
-							<a href="..">
-								<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-corner-left-up" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-									<path d="M18 18h-6a3 3 0 0 1 -3 -3v-10l-4 4m8 0l-4 -4"/>
-								</svg>
-								<span class="go-up">Up</span>
-							</a>
-						</td>
-						<td></td>
-						<td class="hideable"></td>
-						<td class="hideable"></td>
-					</tr>
-					{{- end}}
-					{{- range .Items}}
-					<tr class="file" data-url="{{html .URL}}" data-name="{{html .Name}}" data-is-dir="{{.IsDir}}">
-						<td class="checkbox-cell"><input type="checkbox" class="file-checkbox"></td>
-						<td>
-							<a href="{{html .URL}}">
-								{{template "icon" .}}
-								{{- if not .SymlinkPath}}
-								<span class="name">{{html .Name}}</span>
-								{{- else}}
-								<span class="name">{{html .Name}} <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-arrow-narrow-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0" />
-									<path d="M15 16l4 -4" />
-									<path d="M15 8l4 4" />
-								</svg> {{html .SymlinkPath}}</span>
-								{{- end}}
-							</a>
-						</td>
-						{{- if .IsDir}}
-						<td>&mdash;</td>
-						{{- else}}
-						<td class="size" data-size="{{.Size}}">
-							<div class="sizebar">
-								<div class="sizebar-bar"></div>
-								<div class="sizebar-text">
-									{{if .IsSymlink}}↱&nbsp;{{end}}{{.HumanSize}}
-								</div>
-							</div>
-						</td>
-						{{- end}}
-						<td class="timestamp hideable">
-							<time datetime="{{.HumanModTime "2006-01-02T15:04:05Z"}}">{{.HumanModTime "01/02/2006 03:04:05 PM -07:00"}}</time>
-						</td>
-						<td class="hideable"></td>
-					</tr>
-					{{- end}}
-					</tbody>
-				</table>
-				{{- end}}
-			</div>
-			</main>
-		</div>
-		<footer>
-			Served with
-			<a rel="noopener noreferrer" href="https://caddyserver.com">
-				<svg class="caddy-logo" viewBox="0 0 379 114" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
-					<g transform="matrix(1,0,0,1,-1982.99,-530.985)">
-						<g transform="matrix(1.16548,0,0,1.10195,1823.12,393.466)">
-							<g transform="matrix(1,0,0,1,0.233052,1.17986)">
-								<g id="Icon" transform="matrix(0.858013,0,0,0.907485,-3224.99,-1435.83)">
-									<g>
-										<g transform="matrix(-0.191794,-0.715786,0.715786,-0.191794,4329.14,4673.64)">
-											<path d="M3901.56,610.734C3893.53,610.261 3886.06,608.1 3879.2,604.877C3872.24,601.608 3866.04,597.093 3860.8,591.633C3858.71,589.457 3856.76,587.149 3854.97,584.709C3853.2,582.281 3851.57,579.733 3850.13,577.066C3845.89,569.224 3843.21,560.381 3842.89,550.868C3842.57,543.321 3843.64,536.055 3845.94,529.307C3848.37,522.203 3852.08,515.696 3856.83,510.049L3855.79,509.095C3850.39,514.54 3846.02,520.981 3842.9,528.125C3839.84,535.125 3838.03,542.781 3837.68,550.868C3837.34,561.391 3839.51,571.425 3843.79,580.306C3845.27,583.38 3847.03,586.304 3849.01,589.049C3851.01,591.806 3853.24,594.39 3855.69,596.742C3861.75,602.568 3869,607.19 3877.03,610.1C3884.66,612.867 3892.96,614.059 3901.56,613.552L3901.56,610.734Z" fill="rgb(0,144,221)"/>
-										</g>
-										<g transform="matrix(-0.191794,-0.715786,0.715786,-0.191794,4329.14,4673.64)">
-											<path d="M3875.69,496.573C3879.62,494.538 3883.8,492.897 3888.2,491.786C3892.49,490.704 3896.96,490.124 3901.56,490.032C3903.82,490.13 3906.03,490.332 3908.21,490.688C3917.13,492.147 3925.19,495.814 3932.31,500.683C3936.13,503.294 3939.59,506.335 3942.81,509.619C3947.09,513.98 3950.89,518.816 3953.85,524.232C3958.2,532.197 3960.96,541.186 3961.32,550.868C3961.61,558.748 3960.46,566.345 3957.88,573.322C3956.09,578.169 3953.7,582.753 3950.66,586.838C3947.22,591.461 3942.96,595.427 3938.27,598.769C3933.66,602.055 3928.53,604.619 3923.09,606.478C3922.37,606.721 3921.6,606.805 3920.93,607.167C3920.42,607.448 3920.14,607.854 3919.69,608.224L3920.37,610.389C3920.98,610.432 3921.47,610.573 3922.07,610.474C3922.86,610.344 3923.55,609.883 3924.28,609.566C3931.99,606.216 3938.82,601.355 3944.57,595.428C3947.02,592.903 3949.25,590.174 3951.31,587.319C3953.59,584.168 3955.66,580.853 3957.43,577.348C3961.47,569.34 3964.01,560.422 3964.36,550.868C3964.74,540.511 3962.66,530.628 3958.48,521.868C3955.57,515.775 3951.72,510.163 3946.95,505.478C3943.37,501.962 3939.26,498.99 3934.84,496.562C3926.88,492.192 3917.87,489.76 3908.37,489.229C3906.12,489.104 3903.86,489.054 3901.56,489.154C3896.87,489.06 3892.3,489.519 3887.89,490.397C3883.3,491.309 3878.89,492.683 3874.71,494.525L3875.69,496.573Z" fill="rgb(0,144,221)"/>
-										</g>
-									</g>
-									<g>
-										<g transform="matrix(-3.37109,-0.514565,0.514565,-3.37109,4078.07,1806.88)">
-											<path d="M22,12C22,10.903 21.097,10 20,10C19.421,10 18.897,10.251 18.53,10.649C18.202,11.006 18,11.481 18,12C18,13.097 18.903,14 20,14C21.097,14 22,13.097 22,12Z" fill="none" fill-rule="nonzero" stroke="rgb(0,144,221)" stroke-width="1.05px"/>
-										</g>
-										<g transform="matrix(-5.33921,-5.26159,-3.12106,-6.96393,4073.87,1861.55)">
-											<path d="M10.315,5.333C10.315,5.333 9.748,5.921 9.03,6.673C7.768,7.995 6.054,9.805 6.054,9.805L6.237,9.86C6.237,9.86 8.045,8.077 9.36,6.771C10.107,6.028 10.689,5.444 10.689,5.444L10.315,5.333Z" fill="rgb(0,144,221)"/>
-										</g>
-									</g>
-									<g id="Padlock" transform="matrix(3.11426,0,0,3.11426,3938.31,1737.25)">
-										<g>
-											<path d="M9.876,21L18.162,21C18.625,21 19,20.625 19,20.162L19,11.838C19,11.375 18.625,11 18.162,11L5.838,11C5.375,11 5,11.375 5,11.838L5,16.758" fill="none" stroke="rgb(34,182,56)" stroke-width="1.89px" stroke-linecap="butt" stroke-linejoin="miter"/>
-											<path d="M8,11L8,7C8,4.806 9.806,3 12,3C14.194,3 16,4.806 16,7L16,11" fill="none" fill-rule="nonzero" stroke="rgb(34,182,56)" stroke-width="1.89px"/>
-										</g>
-									</g>
-									<g>
-										<g transform="matrix(5.30977,0.697415,-0.697415,5.30977,3852.72,1727.97)">
-											<path d="M22,12C22,11.659 21.913,11.337 21.76,11.055C21.421,10.429 20.756,10 20,10C18.903,10 18,10.903 18,12C18,13.097 18.903,14 20,14C21.097,14 22,13.097 22,12Z" fill="none" fill-rule="nonzero" stroke="rgb(0,144,221)" stroke-width="0.98px"/>
-										</g>
-										<g transform="matrix(4.93114,2.49604,1.11018,5.44847,3921.41,1726.72)">
-											<path d="M8.902,6.77C8.902,6.77 7.235,8.253 6.027,9.366C5.343,9.996 4.819,10.502 4.819,10.502L5.52,11.164C5.52,11.164 6.021,10.637 6.646,9.951C7.749,8.739 9.219,7.068 9.219,7.068L8.902,6.77Z" fill="rgb(0,144,221)"/>
-										</g>
-									</g>
-								</g>
-								<g id="Text">
-									<g id="Wordmark" transform="matrix(1.32271,0,0,2.60848,-899.259,-791.691)">
-										<g id="y" transform="matrix(0.50291,0,0,0.281607,905.533,304.987)">
-											<path d="M192.152,286.875L202.629,268.64C187.804,270.106 183.397,265.779 180.143,263.391C176.888,261.004 174.362,257.99 172.563,254.347C170.765,250.705 169.866,246.691 169.866,242.305L169.866,208.107L183.21,208.107L183.21,242.213C183.21,245.188 183.896,247.822 185.268,250.116C186.64,252.41 188.465,254.197 190.743,255.475C193.022,256.754 195.501,257.393 198.182,257.393C200.894,257.393 203.393,256.75 205.68,255.463C207.966,254.177 209.799,252.391 211.178,250.105C212.558,247.818 213.248,245.188 213.248,242.213L213.248,208.107L226.545,208.107L226.545,242.305C226.545,246.707 225.378,258.46 218.079,268.64C215.735,271.909 207.835,286.875 207.835,286.875L192.152,286.875Z" fill="rgb(47,47,47)" fill-rule="nonzero"/>
-										</g>
-										<g id="add" transform="matrix(0.525075,0,0,0.281607,801.871,304.987)">
-											<g transform="matrix(116.242,0,0,116.242,161.846,267.39)">
-												<path d="M0.276,0.012C0.227,0.012 0.186,0 0.15,-0.024C0.115,-0.048 0.088,-0.08 0.069,-0.12C0.05,-0.161 0.04,-0.205 0.04,-0.254C0.04,-0.305 0.051,-0.35 0.072,-0.39C0.094,-0.431 0.125,-0.463 0.165,-0.487C0.205,-0.51 0.254,-0.522 0.31,-0.522C0.366,-0.522 0.413,-0.51 0.452,-0.486C0.491,-0.463 0.521,-0.431 0.542,-0.39C0.562,-0.35 0.573,-0.305 0.573,-0.256L0.573,-0L0.458,-0L0.458,-0.095L0.456,-0.095C0.446,-0.076 0.433,-0.058 0.417,-0.042C0.401,-0.026 0.381,-0.013 0.358,-0.003C0.335,0.007 0.307,0.012 0.276,0.012ZM0.307,-0.086C0.337,-0.086 0.363,-0.093 0.386,-0.108C0.408,-0.123 0.426,-0.144 0.438,-0.17C0.45,-0.195 0.456,-0.224 0.456,-0.256C0.456,-0.288 0.45,-0.317 0.438,-0.342C0.426,-0.367 0.409,-0.387 0.387,-0.402C0.365,-0.417 0.338,-0.424 0.308,-0.424C0.276,-0.424 0.249,-0.417 0.226,-0.402C0.204,-0.387 0.186,-0.366 0.174,-0.341C0.162,-0.315 0.156,-0.287 0.156,-0.255C0.156,-0.224 0.162,-0.195 0.174,-0.169C0.186,-0.144 0.203,-0.123 0.226,-0.108C0.248,-0.093 0.275,-0.086 0.307,-0.086Z" fill="rgb(47,47,47)" fill-rule="nonzero"/>
-											</g>
-											<g transform="matrix(116.242,0,0,116.242,226.592,267.39)">
-												<path d="M0.306,0.012C0.265,0.012 0.229,0.006 0.196,-0.008C0.163,-0.021 0.135,-0.039 0.112,-0.064C0.089,-0.088 0.071,-0.117 0.059,-0.151C0.046,-0.185 0.04,-0.222 0.04,-0.263C0.04,-0.315 0.051,-0.36 0.072,-0.399C0.093,-0.437 0.122,-0.468 0.159,-0.489C0.196,-0.511 0.239,-0.522 0.287,-0.522C0.311,-0.522 0.333,-0.518 0.355,-0.511C0.377,-0.504 0.396,-0.493 0.413,-0.48C0.431,-0.466 0.445,-0.451 0.455,-0.433L0.456,-0.433L0.456,-0.73L0.571,-0.73L0.571,-0.261C0.571,-0.205 0.56,-0.156 0.537,-0.115C0.515,-0.074 0.484,-0.043 0.444,-0.021C0.405,0.001 0.358,0.012 0.306,0.012ZM0.306,-0.086C0.335,-0.086 0.361,-0.093 0.384,-0.107C0.406,-0.122 0.423,-0.141 0.436,-0.167C0.448,-0.192 0.455,-0.221 0.455,-0.255C0.455,-0.288 0.448,-0.317 0.436,-0.343C0.423,-0.368 0.406,-0.388 0.383,-0.402C0.361,-0.417 0.335,-0.424 0.305,-0.424C0.276,-0.424 0.251,-0.417 0.228,-0.402C0.206,-0.387 0.188,-0.368 0.175,-0.342C0.163,-0.317 0.156,-0.288 0.156,-0.255C0.156,-0.222 0.163,-0.193 0.175,-0.167C0.188,-0.142 0.206,-0.122 0.229,-0.108C0.251,-0.093 0.277,-0.086 0.306,-0.086Z" fill="rgb(47,47,47)" fill-rule="nonzero"/>
-											</g>
-											<g transform="matrix(116.242,0,0,116.242,290.293,267.39)">
-												<path d="M0.306,0.012C0.265,0.012 0.229,0.006 0.196,-0.008C0.163,-0.021 0.135,-0.039 0.112,-0.064C0.089,-0.088 0.071,-0.117 0.059,-0.151C0.046,-0.185 0.04,-0.222 0.04,-0.263C0.04,-0.315 0.051,-0.36 0.072,-0.399C0.093,-0.437 0.122,-0.468 0.159,-0.489C0.196,-0.511 0.239,-0.522 0.287,-0.522C0.311,-0.522 0.333,-0.518 0.355,-0.511C0.377,-0.504 0.396,-0.493 0.413,-0.48C0.431,-0.466 0.445,-0.451 0.455,-0.433L0.456,-0.433L0.456,-0.73L0.571,-0.73L0.571,-0.261C0.571,-0.205 0.56,-0.156 0.537,-0.115C0.515,-0.074 0.484,-0.043 0.444,-0.021C0.405,0.001 0.358,0.012 0.306,0.012ZM0.306,-0.086C0.335,-0.086 0.361,-0.093 0.384,-0.107C0.406,-0.122 0.423,-0.141 0.436,-0.167C0.448,-0.192 0.455,-0.221 0.455,-0.255C0.455,-0.288 0.448,-0.317 0.436,-0.343C0.423,-0.368 0.406,-0.388 0.383,-0.402C0.361,-0.417 0.335,-0.424 0.305,-0.424C0.276,-0.424 0.251,-0.417 0.228,-0.402C0.206,-0.387 0.188,-0.368 0.175,-0.342C0.163,-0.317 0.156,-0.288 0.156,-0.255C0.156,-0.222 0.163,-0.193 0.175,-0.167C0.188,-0.142 0.206,-0.122 0.229,-0.108C0.251,-0.093 0.277,-0.086 0.306,-0.086Z" fill="rgb(47,47,47)" fill-rule="nonzero"/>
-											</g>
-										</g>
-										<g id="c" transform="matrix(-0.0716462,0.31304,-0.583685,-0.0384251,1489.76,-444.051)">
-											<path d="M2668.11,700.4C2666.79,703.699 2666.12,707.216 2666.12,710.766C2666.12,726.268 2678.71,738.854 2694.21,738.854C2709.71,738.854 2722.3,726.268 2722.3,710.766C2722.3,704.111 2719.93,697.672 2715.63,692.597L2707.63,699.378C2710.33,702.559 2711.57,706.602 2711.81,710.766C2712.2,717.38 2706.61,724.52 2697.27,726.637C2683.9,728.581 2676.61,720.482 2676.61,710.766C2676.61,708.541 2677.03,706.336 2677.85,704.269L2668.11,700.4Z" fill="rgb(46,46,46)"/>
-										</g>
-									</g>
-									<g id="R" transform="matrix(0.426446,0,0,0.451034,-1192.44,-722.167)">
-										<g transform="matrix(1,0,0,1,-0.10786,0.450801)">
-											<g transform="matrix(12.1247,0,0,12.1247,3862.61,1929.9)">
-												<path d="M0.073,-0L0.073,-0.7L0.383,-0.7C0.428,-0.7 0.469,-0.69 0.506,-0.67C0.543,-0.651 0.572,-0.623 0.594,-0.588C0.616,-0.553 0.627,-0.512 0.627,-0.465C0.627,-0.418 0.615,-0.377 0.592,-0.342C0.569,-0.306 0.539,-0.279 0.501,-0.259L0.57,-0.128C0.574,-0.12 0.579,-0.115 0.584,-0.111C0.59,-0.107 0.596,-0.106 0.605,-0.106L0.664,-0.106L0.664,-0L0.587,-0C0.56,-0 0.535,-0.007 0.514,-0.02C0.493,-0.034 0.476,-0.052 0.463,-0.075L0.381,-0.232C0.375,-0.231 0.368,-0.231 0.361,-0.231C0.354,-0.231 0.347,-0.231 0.34,-0.231L0.192,-0.231L0.192,-0L0.073,-0ZM0.192,-0.336L0.368,-0.336C0.394,-0.336 0.417,-0.341 0.438,-0.351C0.459,-0.361 0.476,-0.376 0.489,-0.396C0.501,-0.415 0.507,-0.438 0.507,-0.465C0.507,-0.492 0.501,-0.516 0.488,-0.535C0.475,-0.554 0.459,-0.569 0.438,-0.579C0.417,-0.59 0.394,-0.595 0.369,-0.595L0.192,-0.595L0.192,-0.336Z" fill="rgb(46,46,46)" fill-rule="nonzero"/>
-											</g>
-										</g>
-										<g transform="matrix(1,0,0,1,0.278569,0.101881)">
-											<circle cx="3866.43" cy="1926.14" r="8.923" fill="none" stroke="rgb(46,46,46)" stroke-width="2px" stroke-linecap="butt" stroke-linejoin="miter"/>
-										</g>
-									</g>
-								</g>
-							</g>
-						</g>
-					</g>
-				</svg>
-			</a>
-		</footer>
-
-		<!-- Media Viewer Modal -->
-		<div id="mediaModal" class="media-modal">
-			<button class="modal-close" aria-label="Close">&times;</button>
-			<button class="modal-open-new" aria-label="Open in new tab" title="Open in new tab">&#x2197;</button>
-			<button class="modal-nav modal-prev" aria-label="Previous">&lsaquo;</button>
-			<button class="modal-nav modal-next" aria-label="Next">&rsaquo;</button>
-			<div class="modal-content">
-				<div class="modal-media-container">
-					<!-- Media content will be injected here -->
-				</div>
-				<div class="modal-info">
-					<span class="modal-filename"></span>
-					<span class="modal-counter"></span>
-				</div>
-			</div>
-		</div>
-
-		<script {{ $nonceAttribute }}>
-			// @license magnet:?xt=urn:btih:8e4f440f4c65981c5bf93c76d35135ba5064d8b7&dn=apache-2.0.txt Apache-2.0
-			const filterEl = document.getElementById('filter');
-			filterEl?.focus({ preventScroll: true });
-
-			function initPage() {
-				// populate and evaluate filter
-				if (!filterEl?.value) {
-					const filterParam = new URL(window.location.href).searchParams.get('filter');
-					if (filterParam) {
-						filterEl.value = filterParam;
-					}
-				}
-				filter();
-
-				// fill in size bars
-				let largest = 0;
-				document.querySelectorAll('.size').forEach(el => {
-					largest = Math.max(largest, Number(el.dataset.size));
-				});
-				document.querySelectorAll('.size').forEach(el => {
-					const size = Number(el.dataset.size);
-					const sizebar = el.querySelector('.sizebar-bar');
-					if (sizebar) {
-						sizebar.style.width = `${size/largest * 100}%`;
-					}
-				});
-			}
-
-			function filter() {
-				if (!filterEl) return;
-				const q = filterEl.value.trim().toLowerCase();
-				document.querySelectorAll('tr.file').forEach(function(el) {
-					if (!q) {
-						el.style.display = '';
-						return;
-					}
-					const nameEl = el.querySelector('.name');
-					const nameVal = nameEl.textContent.trim().toLowerCase();
-					if (nameVal.indexOf(q) !== -1) {
-						el.style.display = '';
-					} else {
-						el.style.display = 'none';
-					}
-				});
-			}
-
-			const filterElem = document.getElementById("filter");
-			if (filterElem) {
-				filterElem.addEventListener("keyup", filter);
-			}
-
-			document.getElementById("layout-list").addEventListener("click", function() {
-				queryParam('layout', '');
-			});
-			document.getElementById("layout-grid").addEventListener("click", function() {
-				queryParam('layout', 'grid');
-			});
-
-			window.addEventListener("load", initPage);
-
-			function queryParam(k, v) {
-				const qs = new URLSearchParams(window.location.search);
-				if (!v) {
-					qs.delete(k);
-				} else {
-					qs.set(k, v);
-				}
-				const qsStr = qs.toString();
-				if (qsStr) {
-					window.location.search = qsStr;
-				} else {
-					window.location = window.location.pathname;
-				}
-			}
-
-			function localizeDatetime(e, index, ar) {
-				if (e.textContent === undefined) {
-					return;
-				}
-				var d = new Date(e.getAttribute('datetime'));
-				if (isNaN(d)) {
-					d = new Date(e.textContent);
-					if (isNaN(d)) {
-						return;
-					}
-				}
-				e.textContent = d.toLocaleString();
-			}
-			var timeList = Array.prototype.slice.call(document.getElementsByTagName("time"));
-			timeList.forEach(localizeDatetime);
-
-			// media viewer functionality
-			var imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.tiff', '.bmp', '.heif', '.heic', '.svg', '.avif'];
-			var videoExtensions = ['.mp4', '.mov', '.m4v', '.mpeg', '.mpg', '.avi', '.ogg', '.webm', '.mkv', '.vob', '.gifv', '.3gp'];
-			var audioExtensions = ['.mp3', '.m4a', '.aac', '.flac', '.wav', '.wma', '.midi', '.cda'];
-			var pdfExtensions = ['.pdf'];
-			var textExtensions = ['.txt', '.md', '.json', '.xml', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf',
-			                      '.js', '.ts', '.jsx', '.tsx', '.css', '.scss', '.sass', '.less',
-			                      '.html', '.htm', '.vue', '.svelte',
-			                      '.py', '.rb', '.php', '.java', '.c', '.cpp', '.h', '.hpp', '.cs', '.go', '.rs', '.swift', '.kt',
-			                      '.sh', '.bash', '.zsh', '.fish', '.ps1', '.bat', '.cmd',
-			                      '.sql', '.graphql', '.prisma',
-			                      '.log', '.env', '.gitignore', '.dockerignore', '.editorconfig',
-			                      '.makefile', '.dockerfile', '.containerfile'];
-			var mediaItems = [];
-			var currentMediaIndex = 0;
-
-			function isMediaFile(filename) {
-				var lower = filename.toLowerCase();
-				return imageExtensions.some(function(ext) { return lower.endsWith(ext); }) ||
-				       videoExtensions.some(function(ext) { return lower.endsWith(ext); }) ||
-				       audioExtensions.some(function(ext) { return lower.endsWith(ext); }) ||
-				       pdfExtensions.some(function(ext) { return lower.endsWith(ext); }) ||
-				       textExtensions.some(function(ext) { return lower.endsWith(ext); });
-			}
-
-			function isImageFile(filename) {
-				var lower = filename.toLowerCase();
-				return imageExtensions.some(function(ext) { return lower.endsWith(ext); });
-			}
-
-			function isVideoFile(filename) {
-				var lower = filename.toLowerCase();
-				return videoExtensions.some(function(ext) { return lower.endsWith(ext); });
-			}
-
-			function isAudioFile(filename) {
-				var lower = filename.toLowerCase();
-				return audioExtensions.some(function(ext) { return lower.endsWith(ext); });
-			}
-
-			function isPdfFile(filename) {
-				var lower = filename.toLowerCase();
-				return pdfExtensions.some(function(ext) { return lower.endsWith(ext); });
-			}
-
-			function isTextFile(filename) {
-				var lower = filename.toLowerCase();
-				return textExtensions.some(function(ext) { return lower.endsWith(ext); });
-			}
-
-			function collectMediaItems() {
-				mediaItems = [];
-				// collect from both grid and list layouts
-				var allLinks = document.querySelectorAll('.entry a, tr.file a');
-				allLinks.forEach(function(link, index) {
-					var href = link.getAttribute('href');
-					var nameEl = link.querySelector('.name');
-					var name = nameEl ? nameEl.textContent.trim() : href;
-
-					if (isMediaFile(name)) {
-						mediaItems.push({
-							url: href,
-							name: name,
-							element: link,
-							isImage: isImageFile(name),
-							isVideo: isVideoFile(name),
-							isAudio: isAudioFile(name),
-							isPdf: isPdfFile(name),
-							isText: isTextFile(name)
-						});
-					}
-				});
-			}
-
-			function openMediaViewer(index) {
-				if (index < 0 || index >= mediaItems.length) return;
-
-				currentMediaIndex = index;
-				var item = mediaItems[index];
-				var modal = document.getElementById('mediaModal');
-				var container = modal.querySelector('.modal-media-container');
-				var filenameEl = modal.querySelector('.modal-filename');
-				var counterEl = modal.querySelector('.modal-counter');
-
-				// clear previous content
-				container.innerHTML = '';
-
-				// create appropriate media element
-				if (item.isImage) {
-					var img = document.createElement('img');
-					img.src = item.url;
-					img.alt = item.name;
-					container.appendChild(img);
-				} else if (item.isVideo) {
-					var video = document.createElement('video');
-					video.src = item.url;
-					video.controls = true;
-					video.autoplay = true;
-					container.appendChild(video);
-				} else if (item.isAudio) {
-					var audio = document.createElement('audio');
-					audio.src = item.url;
-					audio.controls = true;
-					audio.autoplay = true;
-					audio.style.width = '75vw';
-					container.appendChild(audio);
-				} else if (item.isPdf) {
-					var iframe = document.createElement('iframe');
-					iframe.src = item.url;
-					iframe.style.width = '85vw';
-					iframe.style.height = '85vh';
-					iframe.style.border = 'none';
-					container.appendChild(iframe);
-				} else if (item.isText) {
-					var iframe = document.createElement('iframe');
-					iframe.src = item.url;
-					iframe.style.width = '85vw';
-					iframe.style.height = '85vh';
-					iframe.style.border = '1px solid #ddd';
-					iframe.style.backgroundColor = '#fff';
-					container.appendChild(iframe);
-				}
-
-				// update info
-				filenameEl.textContent = item.name;
-				counterEl.textContent = (index + 1) + ' / ' + mediaItems.length;
-
-				// show modal
-				modal.classList.add('active');
-				document.body.style.overflow = 'hidden';
-			}
-
-			function closeMediaViewer() {
-				var modal = document.getElementById('mediaModal');
-				var container = modal.querySelector('.modal-media-container');
-
-				// stop any playing video or audio
-				var video = container.querySelector('video');
-				if (video) {
-					video.pause();
-					video.src = '';
-				}
-
-				var audio = container.querySelector('audio');
-				if (audio) {
-					audio.pause();
-					audio.src = '';
-				}
-
-				modal.classList.remove('active');
-				document.body.style.overflow = '';
-			}
-
-			function navigateMedia(direction) {
-				var newIndex = currentMediaIndex + direction;
-
-				// loop around
-				if (newIndex < 0) {
-					newIndex = mediaItems.length - 1;
-				} else if (newIndex >= mediaItems.length) {
-					newIndex = 0;
-				}
-
-				openMediaViewer(newIndex);
-			}
-
-			function initMediaViewer() {
-				collectMediaItems();
-
-				if (mediaItems.length === 0) return;
-
-				// add click handlers to media links
-				mediaItems.forEach(function(item, index) {
-					var handler = function(e) {
-						// Don't open media viewer in selection mode
-						if (selectionMode) {
-							return;
-						}
-						e.preventDefault();
-						openMediaViewer(index);
-					};
-					item.element.addEventListener('click', handler);
-					// Store handler reference for potential removal
-					item.clickHandler = handler;
-				});
-
-				// modal controls
-				var modal = document.getElementById('mediaModal');
-				var closeBtn = modal.querySelector('.modal-close');
-				var openNewBtn = modal.querySelector('.modal-open-new');
-				var prevBtn = modal.querySelector('.modal-prev');
-				var nextBtn = modal.querySelector('.modal-next');
-
-				closeBtn.addEventListener('click', closeMediaViewer);
-				openNewBtn.addEventListener('click', function() {
-					if (currentMediaIndex >= 0 && currentMediaIndex < mediaItems.length) {
-						window.open(mediaItems[currentMediaIndex].url, '_blank');
-					}
-				});
-				prevBtn.addEventListener('click', function() { navigateMedia(-1); });
-				nextBtn.addEventListener('click', function() { navigateMedia(1); });
-
-				// click on background to close
-				modal.addEventListener('click', function(e) {
-					if (e.target === modal) {
-						closeMediaViewer();
-					}
-				});
-
-				// keyboard navigation
-				document.addEventListener('keydown', function(e) {
-					if (!modal.classList.contains('active')) return;
-
-					switch(e.key) {
-						case 'Escape':
-							closeMediaViewer();
-							break;
-						case 'ArrowLeft':
-							navigateMedia(-1);
-							break;
-						case 'ArrowRight':
-							navigateMedia(1);
-							break;
-					}
-				});
-
-				// touch swipe navigation
-				var touchStartX = 0;
-				var touchEndX = 0;
-
-				modal.addEventListener('touchstart', function(e) {
-					touchStartX = e.changedTouches[0].screenX;
-				});
-
-				modal.addEventListener('touchend', function(e) {
-					touchEndX = e.changedTouches[0].screenX;
-					handleSwipe();
-				});
-
-				function handleSwipe() {
-					var swipeThreshold = 50;
-					var swipeDistance = touchEndX - touchStartX;
-
-					if (Math.abs(swipeDistance) > swipeThreshold) {
-						if (swipeDistance > 0) {
-							// swipe right - previous
-							navigateMedia(-1);
-						} else {
-							// swipe left - next
-							navigateMedia(1);
-						}
-					}
-				}
-			}
-
-			window.addEventListener('load', initMediaViewer);
-
-			// File selection and download functionality
-			var selectionMode = false;
-			var selectedFiles = [];
-
-			function toggleSelectionMode() {
-				selectionMode = !selectionMode;
-				var checkboxes = document.querySelectorAll('.file-checkbox');
-				var toggleBtn = document.getElementById('toggle-select-btn');
-				var selectionControls = document.getElementById('selection-controls');
-
-				if (selectionMode) {
-					checkboxes.forEach(function(cb) { cb.classList.add('visible'); });
-					toggleBtn.style.display = 'none';
-					selectionControls.classList.add('active');
-					enableRowClickSelection();
-				} else {
-					checkboxes.forEach(function(cb) {
-						cb.classList.remove('visible');
-						cb.checked = false;
-					});
-					toggleBtn.style.display = 'inline-block';
-					selectionControls.classList.remove('active');
-					selectedFiles = [];
-					disableRowClickSelection();
-				}
-			}
-
-			function enableRowClickSelection() {
-				// Add click handlers to table rows
-				document.querySelectorAll('tr.file').forEach(function(row) {
-					row.style.cursor = 'pointer';
-					row.addEventListener('click', handleRowClick);
-					// Prevent link navigation in selection mode
-					var link = row.querySelector('a');
-					if (link) {
-						link.addEventListener('click', preventNavigation);
-					}
-				});
-
-				// Add click handlers to grid entries
-				document.querySelectorAll('.grid .entry').forEach(function(entry) {
-					entry.style.cursor = 'pointer';
-					entry.addEventListener('click', handleEntryClick);
-					// Prevent link navigation in selection mode
-					var link = entry.querySelector('a');
-					if (link) {
-						link.addEventListener('click', preventNavigation);
-					}
-				});
-			}
-
-			function disableRowClickSelection() {
-				document.querySelectorAll('tr.file').forEach(function(row) {
-					row.style.cursor = '';
-					row.removeEventListener('click', handleRowClick);
-					var link = row.querySelector('a');
-					if (link) {
-						link.removeEventListener('click', preventNavigation);
-					}
-				});
-
-				document.querySelectorAll('.grid .entry').forEach(function(entry) {
-					entry.style.cursor = '';
-					entry.removeEventListener('click', handleEntryClick);
-					var link = entry.querySelector('a');
-					if (link) {
-						link.removeEventListener('click', preventNavigation);
-					}
-				});
-			}
-
-			function preventNavigation(e) {
-				e.preventDefault();
-			}
-
-			function handleRowClick(e) {
-				// Don't toggle if clicking directly on checkbox
-				if (e.target.tagName === 'INPUT' && e.target.classList.contains('file-checkbox')) {
-					return;
-				}
-				var checkbox = this.querySelector('.file-checkbox');
-				if (checkbox) {
-					checkbox.checked = !checkbox.checked;
-				}
-			}
-
-			function handleEntryClick(e) {
-				// Don't toggle if clicking directly on checkbox
-				if (e.target.tagName === 'INPUT' && e.target.classList.contains('file-checkbox')) {
-					return;
-				}
-				var checkbox = this.querySelector('.file-checkbox');
-				if (checkbox) {
-					checkbox.checked = !checkbox.checked;
-				}
-			}
-
-			function selectAllFiles() {
-				var checkboxes = document.querySelectorAll('.file-checkbox');
-				checkboxes.forEach(function(cb) { cb.checked = true; });
-			}
-
-			function deselectAllFiles() {
-				var checkboxes = document.querySelectorAll('.file-checkbox');
-				checkboxes.forEach(function(cb) { cb.checked = false; });
-			}
-
-			function getSelectedFiles() {
-				var selected = [];
-				var checkboxes = document.querySelectorAll('.file-checkbox:checked');
-				checkboxes.forEach(function(cb) {
-					// Find parent: tr.file for table layout, .entry for grid layout
-					var parent = cb.closest('tr.file') || cb.closest('.entry');
-					if (parent) {
-						var url = parent.getAttribute('data-url');
-						var name = parent.getAttribute('data-name');
-						var isDir = parent.getAttribute('data-is-dir') === 'true';
-						if (!isDir) { // only files, not directories
-							selected.push({ url: url, name: name });
-						}
-					}
-				});
-				return selected;
-			}
-
-			function downloadSelected() {
-				var files = getSelectedFiles();
-				console.log('Selected files:', files);
-
-				if (files.length === 0) {
-					alert('Please select at least one file to download');
-					return;
-				}
-
-				if (typeof JSZip === 'undefined') {
-					alert('JSZip library not loaded. Cannot create ZIP file.');
-					return;
-				}
-
-				var zip = new JSZip();
-				var downloadBtn = document.getElementById('download-selected-btn');
-				downloadBtn.disabled = true;
-				downloadBtn.textContent = 'Downloading...';
-
-				var promises = files.map(function(file) {
-					console.log('Fetching:', file.url, file.name);
-					return fetch(file.url)
-						.then(function(response) {
-							if (!response.ok) {
-								throw new Error('Failed to fetch ' + file.name + ': ' + response.status);
-							}
-							console.log('Fetched:', file.name, 'size:', response.headers.get('content-length'));
-							return response.blob();
-						})
-						.then(function(blob) {
-							console.log('Adding to ZIP:', file.name, 'blob size:', blob.size);
-							zip.file(file.name, blob);
-							return blob;
-						})
-						.catch(function(error) {
-							console.error('Error downloading ' + file.name + ':', error);
-							throw error;
-						});
-				});
-
-				Promise.all(promises).then(function(blobs) {
-					console.log('All files fetched, generating ZIP. Total blobs:', blobs.length);
-					return zip.generateAsync({ type: 'blob' });
-				}).then(function(content) {
-					console.log('ZIP generated, size:', content.size);
-
-					// Get current directory name from breadcrumbs
-					var breadcrumbs = document.querySelectorAll('h1 a');
-					var dirName = 'files';
-					if (breadcrumbs.length > 0) {
-						var lastCrumb = breadcrumbs[breadcrumbs.length - 1];
-						var crumbText = lastCrumb.textContent.trim();
-						if (crumbText && crumbText !== '/' && crumbText !== '') {
-							dirName = crumbText;
-						}
-					}
-
-					var url = URL.createObjectURL(content);
-					var a = document.createElement('a');
-					a.href = url;
-					a.download = dirName + '.zip';
-					document.body.appendChild(a);
-					a.click();
-					document.body.removeChild(a);
-					URL.revokeObjectURL(url);
-
-					downloadBtn.disabled = false;
-					downloadBtn.textContent = 'Download Selected';
-				}).catch(function(error) {
-					console.error('Error creating ZIP:', error);
-					alert('Error creating ZIP file: ' + error.message);
-					downloadBtn.disabled = false;
-					downloadBtn.textContent = 'Download Selected';
-				});
-			}
-
-			document.getElementById('toggle-select-btn').addEventListener('click', toggleSelectionMode);
-			document.getElementById('select-all-btn').addEventListener('click', selectAllFiles);
-			document.getElementById('deselect-all-btn').addEventListener('click', deselectAllFiles);
-			document.getElementById('download-selected-btn').addEventListener('click', downloadSelected);
-			document.getElementById('cancel-select-btn').addEventListener('click', toggleSelectionMode);
-
-			// @license-end
-		</script>
-	</body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 17.5c2-1.2 4.6-5.6 3.6-7-.9-1.2-2 1.5.4 4.2 1.6 1.8 3.6 2.4 3.6 1.4 0-1.3-4.3-.6-7.6 1.4z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15-4.5-4.5L7 20"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5M11 8.5v5"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19.5 12.5a7.5 7.5 0 1 1-2.4-6"/><path d="M19.5 4v5h-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top glass">
+    <nav class="crumbs" id="crumbs" aria-label="Path">
+      {{- $n := len .Breadcrumbs -}}
+      {{- range $i, $c := .Breadcrumbs -}}
+        {{- if ne $i 0}}<svg class="ic sep"><use href="#i-chev"/></svg>{{end -}}
+        {{- if eq $i 0 -}}
+          <a class="home" href="{{html $c.Link}}" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></a>
+        {{- else if eq (add1 $i) $n -}}
+          <span>{{html $c.Text}}</span>
+        {{- else -}}
+          <a href="{{html $c.Link}}">{{html $c.Text}}</a>
+        {{- end -}}
+      {{- end -}}
+    </nav>
+    <div class="tools">
+      <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
+      <div class="seg" role="group">
+        <button class="btn" data-layout="list" id="bList"><svg class="ic"><use href="#i-list"/></svg></button>
+        <button class="btn" data-layout="grid" id="bGrid"><svg class="ic"><use href="#i-grid"/></svg></button>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn" id="bSort" aria-haspopup="true"><svg class="ic"><use href="#i-sort"/></svg></button>
+        <div class="menu glass" id="sortMenu" hidden role="menu">
+          <button data-sort="name"></button>
+          <button data-sort="time"></button>
+          <button data-sort="size"></button>
+          <hr>
+          <button data-order="asc"></button>
+          <button data-order="desc"></button>
+        </div>
+      </div>
+      <button class="btn" id="bSelect"><svg class="ic"><use href="#i-select"/></svg><span class="lbl"></span></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary" id="summary">{{.NumDirs}} / {{.NumFiles}} · {{.HumanTotalFileSize}}</div>
+    <ul class="items list glass" id="items">
+      {{- range .Items}}{{if not (hasPrefix "." .Name)}}
+      <li class="item" data-name="{{html (trimSuffix "/" .Name)}}" data-size="{{.Size}}" data-time="{{.ModTime.Unix}}"{{if .IsDir}} data-dir{{end}}{{if .IsSymlink}} data-link{{end}}>
+        <a href="{{html .URL}}"><span class="check"><svg class="ic"><use href="#i-check"/></svg></span><span class="thumb"><svg class="ic"><use href="#i-{{if .IsDir}}folder{{else}}file{{end}}"/></svg></span><span class="name">{{html (trimSuffix "/" .Name)}}</span><span class="info"><span class="meta size">{{if not .IsDir}}{{.HumanSize}}{{end}}</span><time class="meta time">{{.HumanModTime "2006-01-02 15:04"}}</time></span></a>
+      </li>
+      {{- end}}{{end}}
+    </ul>
+    <p class="empty" id="empty" hidden></p>
+  </main>
+</div>
+
+<div class="selbar glass" id="selbar" hidden>
+  <span class="count" id="selCount"></span>
+  <div class="prog" id="selProg" hidden><i></i></div>
+  <button class="btn" id="selAll"></button>
+  <button class="btn primary" id="selGo"><svg class="ic"><use href="#i-download"/></svg><span></span></button>
+  <button class="btn" id="selX" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true">
+  <div class="v-stage" id="vStage"></div>
+  <div class="v-top">
+    <div class="v-pill v-info glass">
+      <button class="btn" id="vClose"><svg class="ic"><use href="#i-x"/></svg></button>
+      <div class="v-title"><b id="vName"></b><small id="vSub"></small></div>
+    </div>
+    <div class="v-pill v-tools glass">
+      <div class="grp only-image opt-m">
+        <button class="btn" id="vZout"><svg class="ic"><use href="#i-zout"/></svg></button>
+        <button class="btn v-zoom" id="vZoom"></button>
+        <button class="btn" id="vZin"><svg class="ic"><use href="#i-zin"/></svg></button>
+      </div>
+      <div class="grp only-image opt">
+        <button class="btn" id="vRot"><svg class="ic"><use href="#i-rotate"/></svg></button>
+        <button class="btn" id="vShow"><svg class="ic"><use href="#i-play"/></svg></button>
+      </div>
+      <div class="grp only-media">
+        <button class="btn v-zoom" id="vRate">1×</button>
+      </div>
+      <div class="grp end">
+        <a class="btn" id="vOpen" target="_blank" rel="noopener"><svg class="ic"><use href="#i-external"/></svg></a>
+        <a class="btn" id="vDl" download><svg class="ic"><use href="#i-download"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <button class="btn v-nav prev glass" id="vPrev"><svg class="ic"><use href="#i-left"/></svg></button>
+  <button class="btn v-nav next glass" id="vNext"><svg class="ic"><use href="#i-chev"/></svg></button>
+</div>
+
+<script nonce="{{$nonce}}">
+(() => {
+'use strict';
+
+/* ===== Strings ===== */
+const ZH = /^zh/i.test(navigator.language);
+const T = ZH ? {
+  search: '搜索', list: '列表', grid: '网格', sort: '排序',
+  name: '名称', time: '修改时间', size: '大小', asc: '升序', desc: '降序',
+  select: '选择', done: '完成', all: '全选', none: '全不选', download: '下载', cancel: '取消',
+  dirs: n => `${n} 个文件夹`, files: n => `${n} 个文件`, of: (a, b) => `${a} / ${b} 项匹配`,
+  selected: n => `已选 ${n} 项`, empty: '没有匹配的项目', emptyDir: '这个文件夹是空的',
+  scanning: '正在扫描…', packing: p => `正在打包 ${p}%`, failed: '打包失败', tooBig: '选中内容超过 2 GB，请分批下载',
+  tooMany: '文件数量过多，请分批下载', close: '关闭 (Esc)', prev: '上一个', next: '下一个',
+  open: '在新标签页打开', dl: '下载', zin: '放大', zout: '缩小', fit: '适应 / 原始大小', rotate: '旋转 (R)',
+  show: '幻灯片', rate: '播放速度', resume: t => `从 ${t} 继续播放`, cantPlay: '浏览器无法播放此文件', cantShow: '无法预览此文件',
+  tooLarge: '文件过大，无法预览', home: '根目录',
+} : {
+  search: 'Search', list: 'List', grid: 'Grid', sort: 'Sort',
+  name: 'Name', time: 'Modified', size: 'Size', asc: 'Ascending', desc: 'Descending',
+  select: 'Select', done: 'Done', all: 'Select all', none: 'Select none', download: 'Download', cancel: 'Cancel',
+  dirs: n => `${n} folder${n === 1 ? '' : 's'}`, files: n => `${n} file${n === 1 ? '' : 's'}`, of: (a, b) => `${a} of ${b} items match`,
+  selected: n => `${n} selected`, empty: 'No matching items', emptyDir: 'This folder is empty',
+  scanning: 'Scanning…', packing: p => `Zipping ${p}%`, failed: 'ZIP failed', tooBig: 'Selection exceeds 2 GB — download in smaller batches',
+  tooMany: 'Too many files — download in smaller batches', close: 'Close (Esc)', prev: 'Previous', next: 'Next',
+  open: 'Open in new tab', dl: 'Download', zin: 'Zoom in', zout: 'Zoom out', fit: 'Fit / actual size', rotate: 'Rotate (R)',
+  show: 'Slideshow', rate: 'Playback speed', resume: t => `Resumed at ${t}`, cantPlay: 'This browser cannot play this file', cantShow: 'Preview not available',
+  tooLarge: 'File too large to preview', home: 'Home',
+};
+
+/* ===== Helpers ===== */
+const $ = id => document.getElementById(id);
+const icon = (name, cls = 'ic') => `<svg class="${cls}"><use href="#i-${name}"/></svg>`;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('cfb:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('cfb:' + k) : localStorage.setItem('cfb:' + k, JSON.stringify(v)); } catch {} },
+};
+function fmtSize(n) {
+  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i && n < 10 ? n.toFixed(1) : Math.round(n)) + ' ' + u[i];
+}
+function fmtTime(s) {
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+}
+function fmtDate(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function saveAs(href, name) {
+  const a = document.createElement('a');
+  a.href = href; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+}
+document.documentElement.lang = ZH ? 'zh-CN' : 'en';
+
+/* ===== File kinds ===== */
+const KINDS = {
+  image: 'jpg jpeg jfif png gif webp avif bmp svg ico heic heif tif tiff',
+  video: 'mp4 m4v mov webm mkv ogv 3gp avi flv ts m2ts wmv',
+  audio: 'mp3 m4a aac flac wav ogg oga opus wma mid midi',
+  pdf: 'pdf',
+  text: 'txt md markdown log json jsonc yml yaml toml ini conf cfg csv tsv xml htm html css js mjs ts py sh bash zsh go rs c h cpp hpp java kt rb php sql srt vtt lrc ass nfo',
+  archive: 'zip rar 7z tar gz tgz bz2 xz zst',
+};
+const KIND = {};
+for (const [k, list] of Object.entries(KINDS)) for (const e of list.split(' ')) KIND[e] = k;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Inline PDFs only where the browser has a built-in viewer that works in a frame.
+const PDF_INLINE = navigator.pdfViewerEnabled !== false && !IOS && !/Android/.test(navigator.userAgent);
+const previewable = it => !it.dir && (['image', 'video', 'audio', 'text'].includes(it.kind) || (it.kind === 'pdf' && PDF_INLINE));
+
+/* ===== Items ===== */
+const listEl = $('items');
+const items = [...listEl.children].map(el => {
+  const name = el.dataset.name;
+  const dir = 'dir' in el.dataset;
+  const dot = name.lastIndexOf('.');
+  const ext = !dir && dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+  const kind = dir ? 'folder' : KIND[ext] || 'file';
+  const a = el.querySelector('a');
+  const thumb = el.querySelector('.thumb');
+  const size = +el.dataset.size || 0, time = +el.dataset.time || 0;
+  el.dataset.kind = kind;
+  thumb.querySelector('use').setAttribute('href', '#i-' + kind);
+  el.querySelector('.size').textContent = dir ? '' : fmtSize(size);
+  const d = new Date(time * 1000), tEl = el.querySelector('.time');
+  tEl.dateTime = d.toISOString();
+  tEl.textContent = fmtDate(d);
+  return {
+    el, a, thumb, name, dir, ext, kind,
+    link: 'link' in el.dataset,
+    size, time,
+    url: a.href,
+  };
+});
+const byEl = new Map(items.map(it => [it.el, it]));
+
+const path = location.pathname;
+const state = {
+  sort: store.get('sort', 'name'),
+  order: store.get('order', 'asc'),
+  layout: store.get('layout:' + path, null) || autoLayout(),
+  q: '',
+  selecting: false,
+  sel: new Set(),
+  anchor: null,
+  visible: [],
+  busy: null,
+};
+function autoLayout() {
+  const files = items.filter(i => !i.dir);
+  const imgs = files.filter(i => i.kind === 'image').length;
+  return files.length && imgs / files.length >= 0.5 ? 'grid' : 'list';
+}
+
+/* ===== Rendering ===== */
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+function render() {
+  const dir = state.order === 'asc' ? 1 : -1;
+  const byName = (a, b) => collator.compare(a.name, b.name);
+  const cmp = {
+    name: byName,
+    time: (a, b) => a.time - b.time || byName(a, b),
+    size: (a, b) => (a.dir ? 0 : a.size - b.size) || byName(a, b),
+  }[state.sort] || byName;
+  const q = state.q.trim().toLowerCase();
+  const frag = document.createDocumentFragment();
+  state.visible = [];
+  for (const it of [...items].sort((a, b) => (b.dir - a.dir) || dir * cmp(a, b))) {
+    const show = !q || it.name.toLowerCase().includes(q);
+    it.el.hidden = !show;
+    if (show) state.visible.push(it);
+    frag.append(it.el);
+  }
+  listEl.append(frag);
+  listEl.className = 'items ' + state.layout + (state.layout === 'list' ? ' glass' : '');
+  listEl.hidden = !state.visible.length;
+
+  const v = state.visible, nd = v.filter(i => i.dir).length;
+  const total = v.reduce((s, i) => s + (i.dir ? 0 : i.size), 0);
+  $('summary').textContent = [T.dirs(nd), T.files(v.length - nd), fmtSize(total)].join(' · ') +
+    (q ? ' — ' + T.of(v.length, items.length) : '');
+  $('empty').hidden = !!v.length;
+  $('empty').textContent = items.length ? T.empty : T.emptyDir;
+
+  $('bList').classList.toggle('on', state.layout === 'list');
+  $('bGrid').classList.toggle('on', state.layout === 'grid');
+  for (const b of document.querySelectorAll('#sortMenu [data-sort]')) b.classList.toggle('on', b.dataset.sort === state.sort);
+  for (const b of document.querySelectorAll('#sortMenu [data-order]')) b.classList.toggle('on', b.dataset.order === state.order);
+  observeThumbs();
+}
+
+function renderSelection() {
+  document.body.classList.toggle('selecting', state.selecting);
+  $('bSelect').classList.toggle('on', state.selecting);
+  $('bSelect').querySelector('.lbl').textContent = state.selecting ? T.done : T.select;
+  for (const it of items) it.el.classList.toggle('sel', state.sel.has(it));
+  $('selbar').hidden = !state.selecting;
+  if (state.busy) return;
+  const sel = [...state.sel];
+  const bytes = sel.reduce((s, i) => s + (i.dir ? 0 : i.size), 0);
+  $('selCount').textContent = T.selected(sel.length) + (bytes ? ' · ' + fmtSize(bytes) : '');
+  const allOn = state.visible.length && state.visible.every(i => state.sel.has(i));
+  $('selAll').textContent = allOn ? T.none : T.all;
+  $('selGo').disabled = !sel.length;
+}
+
+/* ===== Toolbar ===== */
+$('q').placeholder = T.search;
+$('bList').title = T.list; $('bGrid').title = T.grid; $('bSort').title = T.sort;
+$('bSelect').title = T.select;
+$('selGo').querySelector('span').textContent = T.download;
+for (const b of document.querySelectorAll('#sortMenu button')) {
+  b.innerHTML = `<span>${T[b.dataset.sort || b.dataset.order]}</span>` + icon('check');
+}
+document.querySelector('.crumbs .home').title = T.home;
+
+$('q').addEventListener('input', e => { state.q = e.target.value; render(); renderSelection(); });
+for (const b of document.querySelectorAll('[data-layout]')) {
+  b.addEventListener('click', () => {
+    state.layout = b.dataset.layout;
+    store.set('layout:' + path, state.layout);
+    render();
+  });
+}
+const sortMenu = $('sortMenu');
+$('bSort').addEventListener('click', e => { e.stopPropagation(); sortMenu.hidden = !sortMenu.hidden; });
+sortMenu.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.sort) {
+    if (b.dataset.sort !== state.sort) state.order = b.dataset.sort === 'name' ? 'asc' : 'desc';
+    state.sort = b.dataset.sort;
+  }
+  if (b.dataset.order) state.order = b.dataset.order;
+  store.set('sort', state.sort); store.set('order', state.order);
+  render();
+});
+document.addEventListener('click', () => { sortMenu.hidden = true; });
+
+function setSelecting(on) {
+  state.selecting = on;
+  if (!on) { state.sel.clear(); state.anchor = null; }
+  renderSelection();
+}
+$('bSelect').addEventListener('click', () => { if (!state.busy) setSelecting(!state.selecting); });
+$('selAll').addEventListener('click', () => {
+  const allOn = state.visible.every(i => state.sel.has(i));
+  for (const it of state.visible) allOn ? state.sel.delete(it) : state.sel.add(it);
+  renderSelection();
+});
+$('selX').addEventListener('click', () => state.busy ? state.busy.abort() : setSelecting(false));
+$('selGo').addEventListener('click', () => downloadSelection());
+
+listEl.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  const it = a && byEl.get(a.parentElement);
+  if (!it || e.ctrlKey || e.metaKey || e.altKey || e.button) return;
+  if (state.selecting) {
+    e.preventDefault();
+    if (state.busy) return;
+    if (e.shiftKey && state.anchor) {
+      const v = state.visible, i = v.indexOf(state.anchor), j = v.indexOf(it);
+      if (i >= 0 && j >= 0) for (const x of v.slice(Math.min(i, j), Math.max(i, j) + 1)) state.sel.add(x);
+    } else {
+      state.sel.has(it) ? state.sel.delete(it) : state.sel.add(it);
+      state.anchor = it;
+    }
+    renderSelection();
+  } else if (!e.shiftKey && previewable(it)) {
+    e.preventDefault();
+    viewer.open(it);
+  }
+});
+
+/* ===== Thumbnails ===== */
+// JPEG thumbnails come from the EXIF block (a ~100 KB range request) instead of
+// downloading the full photo. Other images fall back to the original file.
+async function range(url, a, b) {
+  const ctl = new AbortController();
+  const r = await fetch(url, { headers: { Range: `bytes=${a}-${b}` }, signal: ctl.signal });
+  if (r.status !== 206) { ctl.abort(); return null; }
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function exifThumb(url) {
+  const head = await range(url, 0, 131071);
+  if (!head) return null;
+  const v = new DataView(head.buffer);
+  if (v.getUint16(0) !== 0xFFD8) return null;
+  for (let p = 2; p + 10 < v.byteLength;) {
+    const m = v.getUint16(p), len = v.getUint16(p + 2);
+    if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) return null;
+    if (m === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
+      const t = p + 10, le = v.getUint16(t) === 0x4949;
+      const u16 = o => v.getUint16(t + o, le), u32 = o => v.getUint32(t + o, le);
+      const ifd0 = u32(4), n0 = u16(ifd0);
+      let orient = 1, off = 0, size = 0;
+      for (let k = 0; k < n0; k++) if (u16(ifd0 + 2 + k * 12) === 0x0112) orient = u16(ifd0 + 10 + k * 12);
+      const ifd1 = u32(ifd0 + 2 + n0 * 12);
+      if (!ifd1) return null;
+      for (let k = 0, n1 = u16(ifd1); k < n1; k++) {
+        const e = ifd1 + 2 + k * 12, tag = u16(e);
+        if (tag === 0x0201) off = u32(e + 8);
+        if (tag === 0x0202) size = u32(e + 8);
+      }
+      if (!off || !size || size > 262144) return null;
+      const s = t + off;
+      const data = s + size <= head.length ? head.subarray(s, s + size) : await range(url, s, s + size - 1);
+      if (!data || data[0] !== 0xFF || data[1] !== 0xD8) return null;
+      return normalizeThumb(new Blob([data], { type: 'image/jpeg' }), orient);
+    }
+    p += 2 + len;
+  }
+  return null;
+}
+// Apply EXIF orientation and crop the black letterbox many cameras add.
+async function normalizeThumb(blob, o) {
+  const bmp = await createImageBitmap(blob);
+  const w = bmp.width, h = bmp.height;
+  const src = document.createElement('canvas');
+  src.width = w; src.height = h;
+  const sx = src.getContext('2d', { willReadFrequently: true });
+  sx.drawImage(bmp, 0, 0);
+  const px = sx.getImageData(0, 0, w, h).data;
+  const dark = (y0, horiz) => {
+    let sum = 0;
+    const n = horiz ? w : h;
+    for (let i = 0; i < n; i++) {
+      const idx = horiz ? (y0 * w + i) * 4 : (i * w + y0) * 4;
+      sum += px[idx] + px[idx + 1] + px[idx + 2];
+    }
+    return sum / n / 3 < 14;
+  };
+  let top = 0, left = 0;
+  while (top < h * .25 && dark(top, true) && dark(h - 1 - top, true)) top++;
+  while (left < w * .25 && dark(left, false) && dark(w - 1 - left, false)) left++;
+  const cw = w - left * 2, ch = h - top * 2, swap = o >= 5 && o <= 8;
+  const c = document.createElement('canvas');
+  c.width = swap ? ch : cw; c.height = swap ? cw : ch;
+  const x = c.getContext('2d');
+  const tf = { 2: [-1, 0, 0, 1, cw, 0], 3: [-1, 0, 0, -1, cw, ch], 4: [1, 0, 0, -1, 0, ch],
+    5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, ch, 0], 7: [0, -1, -1, 0, ch, cw], 8: [0, -1, 1, 0, 0, cw] }[o];
+  if (tf) x.transform(...tf);
+  x.drawImage(src, left, top, cw, ch, 0, 0, cw, ch);
+  bmp.close();
+  const out = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+  return out && URL.createObjectURL(out);
+}
+const thumbQueue = [];
+let thumbActive = 0;
+function pumpThumbs() {
+  while (thumbActive < 4 && thumbQueue.length) {
+    const it = thumbQueue.shift();
+    thumbActive++;
+    makeThumb(it).catch(() => {}).finally(() => { thumbActive--; pumpThumbs(); });
+  }
+}
+async function makeThumb(it) {
+  let el;
+  if (it.kind === 'video') {
+    el = document.createElement('video');
+    el.muted = true; el.playsInline = true; el.preload = 'metadata';
+    el.src = it.url + '#t=3';
+    await new Promise(res => {
+      el.onloadeddata = el.onerror = res;
+      setTimeout(res, 15000);
+    });
+    const v = el;
+    try {
+      if (!v.videoWidth) return;
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = Math.round(320 * v.videoHeight / v.videoWidth) || 180;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .8));
+      if (!blob) return;
+      el = new Image();
+      el.alt = '';
+      el.src = URL.createObjectURL(blob);
+      await el.decode();
+    } finally {
+      v.removeAttribute('src'); v.load();
+    }
+  } else {
+    if (/^(heic|heif|tiff?)$/.test(it.ext)) return;
+    let src = null;
+    if (/^(jpe?g|jfif)$/.test(it.ext) && it.size > 400 * 1024) src = await exifThumb(it.url).catch(() => null);
+    it.preview = src;
+    el = new Image();
+    el.alt = ''; el.decoding = 'async';
+    el.src = src || it.url;
+    await el.decode();
+  }
+  it.thumb.append(el);
+  it.thumb.classList.add('loaded');
+}
+const io = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    io.unobserve(e.target);
+    const it = byEl.get(e.target.closest('.item'));
+    if (it && !it.queued) { it.queued = true; thumbQueue.push(it); pumpThumbs(); }
+  }
+}, { rootMargin: '400px 0px' });
+function observeThumbs() {
+  if (!io) return;
+  for (const it of items) {
+    if (it.queued) continue;
+    if (it.kind === 'image' || (it.kind === 'video' && state.layout === 'grid')) io.observe(it.thumb);
+  }
+}
+
+/* ===== ZIP (stored, no compression) ===== */
+const CRC = new Uint32Array(256).map((_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
+  return n >>> 0;
+});
+function crc32(c, b) {
+  c ^= -1;
+  for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ -1) >>> 0;
+}
+const MAX_BYTES = 2 * 1024 ** 3, MAX_FILES = 60000;
+
+async function collect(sel, signal) {
+  const out = [];
+  async function walk(url, prefix, depth) {
+    if (depth > 40) return;
+    const r = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+    if (!r.ok) throw new Error(`${r.status} ${prefix}`);
+    for (const e of await r.json()) {
+      const name = e.name.replace(/\/$/, '');
+      if (!name || name.startsWith('.') || e.is_symlink) continue;
+      const u = new URL(e.url, url).href;
+      const time = Date.parse(e.mod_time) || Date.now();
+      if (e.is_dir) {
+        out.push({ path: prefix + name + '/', time, dir: true });
+        await walk(u.endsWith('/') ? u : u + '/', prefix + name + '/', depth + 1);
+      } else {
+        out.push({ path: prefix + name, url: u, size: e.size, time });
+      }
+      if (out.length > MAX_FILES) throw new Error(T.tooMany);
+    }
+  }
+  for (const it of sel) {
+    if (it.dir) {
+      out.push({ path: it.name + '/', time: it.time * 1000, dir: true });
+      await walk(it.url.endsWith('/') ? it.url : it.url + '/', it.name + '/', 1);
+    } else {
+      out.push({ path: it.name, url: it.url, size: it.size, time: it.time * 1000 });
+    }
+  }
+  return out;
+}
+
+async function buildZip(entries, signal, onBytes) {
+  const files = entries.filter(e => !e.dir);
+  let next = 0;
+  async function worker() {
+    while (next < files.length) {
+      const f = files[next++];
+      const r = await fetch(f.url, { signal });
+      if (!r.ok) throw new Error(`${r.status} ${f.path}`);
+      const reader = r.body.getReader(), chunks = [];
+      let crc = 0, size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        crc = crc32(crc, value);
+        size += value.length;
+        chunks.push(value);
+        onBytes(value.length);
+      }
+      Object.assign(f, { crc, size, blob: new Blob(chunks) });
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker));
+  if (entries.reduce((s, e) => s + (e.size || 0) + 128 + e.path.length * 2, 0) >= 0xFFFFFFFF) throw new Error(T.tooBig);
+
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const e of entries) {
+    const name = enc.encode(e.path);
+    const d = new Date(e.time);
+    const dt = d.getFullYear() < 1980 ? [0, 33] : [
+      (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+      ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+    ];
+    const crc = e.crc || 0, size = e.size || 0;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(10, dt[0], true); lh.setUint16(12, dt[1], true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, name.length, true);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(12, dt[0], true); ch.setUint16(14, dt[1], true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, name.length, true); ch.setUint32(38, e.dir ? 0x10 : 0, true); ch.setUint32(42, offset, true);
+    parts.push(lh, name);
+    if (e.blob) parts.push(e.blob);
+    central.push(ch, name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((s, p) => s + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+async function downloadSelection() {
+  const sel = items.filter(i => state.sel.has(i));
+  if (!sel.length || state.busy) return;
+  if (sel.length === 1 && !sel[0].dir) return saveAs(sel[0].url, sel[0].name);
+
+  const ctl = new AbortController();
+  state.busy = ctl;
+  const prog = $('selProg'), bar = prog.firstElementChild, count = $('selCount');
+  $('selAll').hidden = $('selGo').hidden = true;
+  $('selX').title = T.cancel;
+  prog.hidden = false; bar.style.width = '0';
+  count.textContent = T.scanning;
+  try {
+    const entries = await collect(sel, ctl.signal);
+    const total = entries.reduce((s, e) => s + (e.size || 0), 0);
+    if (total > MAX_BYTES) throw new Error(T.tooBig);
+    let got = 0;
+    const tick = n => {
+      got += n;
+      const p = total ? Math.min(100, Math.floor(got / total * 100)) : 100;
+      bar.style.width = p + '%';
+      count.textContent = T.packing(p);
+    };
+    tick(0);
+    const blob = await buildZip(entries, ctl.signal, tick);
+    const base = sel.length === 1 ? sel[0].name : (decodeURIComponent(path).split('/').filter(Boolean).pop() || 'files');
+    const href = URL.createObjectURL(blob);
+    saveAs(href, base + '.zip');
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
+    state.busy = null;
+    setSelecting(false);
+  } catch (err) {
+    ctl.abort();
+    state.busy = null;
+    if (ctl.signal.aborted) renderSelection();
+    else { renderSelection(); count.textContent = `${T.failed}: ${err.message}`; }
+  } finally {
+    prog.hidden = true;
+    $('selAll').hidden = $('selGo').hidden = false;
+    $('selX').title = '';
+  }
+}
+
+/* ===== Viewer ===== */
+const viewer = (() => {
+  const root = $('viewer'), stage = $('vStage');
+  const behind = [document.querySelector('.wrap'), $('selbar')];
+  let cur = null;          // current item
+  let pushed = false;      // whether we added a history entry
+  let im = null;           // image view state
+  let media = null;        // <video>/<audio>
+  let ctl = null;          // AbortController for fetches
+  let showTimer = 0, idleTimer = 0, toastTimer = 0;
+  let rate = 1;
+
+  for (const [id, key] of [['vClose', 'close'], ['vPrev', 'prev'], ['vNext', 'next'], ['vOpen', 'open'], ['vDl', 'dl'],
+    ['vZin', 'zin'], ['vZout', 'zout'], ['vZoom', 'fit'], ['vRot', 'rotate'], ['vShow', 'show'], ['vRate', 'rate']]) {
+    $(id).title = T[key]; $(id).setAttribute('aria-label', T[key]);
+  }
+
+  const seq = () => state.visible.filter(previewable);
+  function neighbor(d, kind) {
+    const s = seq().filter(i => !kind || i.kind === kind), i = s.indexOf(cur);
+    return i < 0 ? null : s[i + d] || null;
+  }
+
+  function open(it, push = true) {
+    if (!it) return;
+    const wasOpen = !root.hidden;
+    const hash = '#' + encodeURIComponent(it.name);
+    if (!wasOpen) pushed = push || !!(history.state && history.state.cfb);
+    if (!wasOpen && push) history.pushState({ cfb: 1 }, '', hash);
+    else history.replaceState(pushed ? { cfb: 1 } : null, '', hash);
+    root.hidden = false;
+    document.body.style.overflow = 'hidden';
+    show(it);
+    if (!wasOpen) {
+      for (const el of behind) el.inert = true;
+      $('vClose').focus({ preventScroll: true });
+    }
+  }
+  function close() {
+    if (pushed && history.state && history.state.cfb) { pushed = false; history.back(); }
+    else { history.replaceState(null, '', location.pathname + location.search); hide(); }
+  }
+  function hide() {
+    if (root.hidden) return;
+    slideshow(false);
+    const last = cur;
+    cleanup();
+    cur = null; pushed = false;
+    root.hidden = true;
+    document.body.style.overflow = '';
+    for (const el of behind) el.inert = false;
+    if (last) { last.el.scrollIntoView({ block: 'nearest' }); last.a.focus({ preventScroll: true }); }
+  }
+  function cleanup() {
+    clearTimeout(toastTimer);
+    if (ctl) ctl.abort();
+    ctl = null;
+    if (media) {
+      const m = media;
+      media = null;
+      m.dispatchEvent(new Event('cfb-save'));
+      m.pause(); m.removeAttribute('src'); m.load();
+    }
+    if (im && im.loader && !im.full) im.loader.src = '';
+    im = null;
+    stage.replaceChildren();
+    root.querySelector('.toast')?.remove();
+  }
+  function nav(d) {
+    const n = neighbor(d);
+    if (n) open(n);
+  }
+
+  function show(it) {
+    cleanup();
+    if (it.kind !== 'image') slideshow(false);
+    cur = it;
+    ctl = new AbortController();
+    root.className = 'viewer m-' + (it.kind === 'audio' ? 'audio' : it.kind);
+    $('vName').textContent = it.name;
+    const s = seq(), i = s.indexOf(it);
+    $('vSub').textContent = `${i + 1} / ${s.length} · ${fmtSize(it.size)}`;
+    $('vOpen').href = it.url;
+    $('vDl').href = it.url; $('vDl').download = it.name;
+    $('vPrev').disabled = !neighbor(-1);
+    $('vNext').disabled = !neighbor(1);
+    poke();
+    ({ image: showImage, video: showMedia, audio: showMedia, pdf: showPdf, text: showText })[it.kind](it);
+  }
+
+  function card(it, msg, extra) {
+    const c = document.createElement('div');
+    c.className = 'v-card glass';
+    c.innerHTML = `<div class="big">${icon(it.kind === 'audio' ? 'audio' : it.kind)}</div><div class="title">${esc(it.name)}</div>` +
+      (msg ? `<p>${esc(msg)}</p>` : '');
+    if (extra) c.append(extra);
+    if (msg) {
+      const a = document.createElement('a');
+      a.className = 'btn primary'; a.href = it.url; a.download = it.name;
+      a.innerHTML = icon('download') + `<span>${T.dl}</span>`;
+      c.append(a);
+    }
+    stage.replaceChildren(c);
+    return c;
+  }
+  function toast(msg) {
+    root.querySelector('.toast')?.remove();
+    const t = document.createElement('div');
+    t.className = 'toast glass'; t.textContent = msg;
+    root.append(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.remove(), 2600);
+  }
+
+  /* --- image --- */
+  function showImage(it) {
+    if (/^(heic|heif|tiff?)$/.test(it.ext)) { card(it, T.cantShow); return; }
+    const img = new Image();
+    img.className = 'v-img'; img.alt = it.name; img.draggable = false;
+    const spin = document.createElement('div');
+    spin.className = 'spin';
+    stage.append(img, spin);
+    const st = im = { el: img, w: 0, h: 0, s: 1, x: 0, y: 0, r: 0, fit: 1, full: false };
+    if (it.preview) {
+      img.src = it.preview; img.classList.add('ph');
+      img.decode().then(() => { if (im === st && !st.full) setDims(img.naturalWidth, img.naturalHeight); }, () => {});
+    }
+    const full = st.loader = new Image();
+    full.decoding = 'async';
+    full.src = it.url;
+    full.decode().then(() => {
+      if (im !== st) return;
+      st.full = true;
+      img.src = full.src;
+      img.classList.remove('ph');
+      spin.remove();
+      const keep = st.w && st.s > st.fit * 1.01;
+      if (keep) { const k = st.w / full.naturalWidth; st.w = full.naturalWidth; st.h = full.naturalHeight; st.s *= k; st.fit = fitScale(); apply(); }
+      else setDims(full.naturalWidth, full.naturalHeight);
+      for (const d of [1, -1]) { const n = neighbor(d, 'image'); if (n) new Image().src = n.url; }
+    }, () => { if (im === st) { im = null; card(it, T.cantShow); } });
+  }
+  function setDims(w, h) {
+    im.w = w; im.h = h;
+    im.s = im.fit = fitScale();
+    im.x = im.y = 0;
+    apply();
+  }
+  function fitScale() {
+    const swap = im.r % 180 !== 0;
+    const w = swap ? im.h : im.w, h = swap ? im.w : im.h;
+    const f = Math.min(stage.clientWidth / w, stage.clientHeight / h);
+    return im.full ? Math.min(f, 1) : f;
+  }
+  function apply(anim) {
+    if (!im || !im.w) return;
+    const swap = im.r % 180 !== 0;
+    const bw = (swap ? im.h : im.w) * im.s, bh = (swap ? im.w : im.h) * im.s;
+    const mx = Math.max(0, (bw - stage.clientWidth) / 2), my = Math.max(0, (bh - stage.clientHeight) / 2);
+    im.x = clamp(im.x, -mx, mx); im.y = clamp(im.y, -my, my);
+    const el = im.el;
+    el.classList.toggle('anim', !!anim);
+    el.style.width = im.w * im.s + 'px';
+    el.style.height = im.h * im.s + 'px';
+    el.style.transform = `translate(-50%,-50%) translate(${im.x}px,${im.y}px) rotate(${im.r}deg)`;
+    $('vZoom').textContent = im.full ? Math.round(im.s * 100) + '%' : '…';
+  }
+  function zoomTo(s, px, py, anim) {
+    if (!im || !im.w) return;
+    s = clamp(s, im.fit, Math.max(im.fit, 1) * 8);
+    const r = stage.getBoundingClientRect();
+    const mx = (px ?? r.left + r.width / 2) - r.left - r.width / 2;
+    const my = (py ?? r.top + r.height / 2) - r.top - r.height / 2;
+    const k = s / im.s;
+    im.x = mx - (mx - im.x) * k;
+    im.y = my - (my - im.y) * k;
+    im.s = s;
+    apply(anim);
+  }
+  const zoomed = () => im && im.s > im.fit * 1.01;
+  function toggleZoom(px, py) {
+    if (!im) return;
+    if (zoomed()) { im.s = im.fit; im.x = im.y = 0; apply(true); }
+    else zoomTo(Math.max(1, im.fit * 2.5), px, py, true);
+  }
+  function rotate() {
+    if (!im || !im.w) return;
+    im.r += 90;
+    im.s = im.fit = fitScale();
+    im.x = im.y = 0;
+    apply(true);
+  }
+
+  // Pointer gestures: drag to pan, pinch to zoom, double-tap to toggle zoom,
+  // swipe left/right to navigate and swipe down to close (touch, when not zoomed).
+  const ptrs = new Map();
+  let g = null, lastTap = 0, tapTimer = 0;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  stage.addEventListener('pointerdown', e => {
+    if (!im || e.button) return;
+    stage.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) {
+      g = { t: 'one', sx: e.clientX, sy: e.clientY, ix: im.x, iy: im.y, moved: false, touch: e.pointerType !== 'mouse', onImg: e.target === im.el };
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      g = { t: 'pinch', d: dist(a, b), s: im.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, ix: im.x, iy: im.y };
+      root.style.opacity = '';
+    }
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!im || !ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g?.t === 'pinch' && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()];
+      const r = stage.getBoundingClientRect();
+      const s = clamp(g.s * dist(a, b) / g.d, im.fit * .6, Math.max(im.fit, 1) * 8);
+      const cx = g.mx - r.left - r.width / 2, cy = g.my - r.top - r.height / 2;
+      const k = s / g.s;
+      im.s = s;
+      im.x = cx - (cx - g.ix) * k + ((a.x + b.x) / 2 - g.mx);
+      im.y = cy - (cy - g.iy) * k + ((a.y + b.y) / 2 - g.my);
+      apply();
+    } else if (g?.t === 'one') {
+      const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+      if (!g.moved && Math.hypot(dx, dy) < 8) return;
+      g.moved = true;
+      if (zoomed()) { im.x = g.ix + dx; im.y = g.iy + dy; apply(); }
+      else if (g.touch) {
+        if (!g.dir) g.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        const tx = g.dir === 'x' ? dx : 0, ty = g.dir === 'y' ? Math.max(0, dy) : 0;
+        im.el.classList.remove('anim');
+        im.el.style.transform = `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(${im.r}deg)`;
+        if (g.dir === 'y') root.style.opacity = String(1 - Math.min(.6, ty / 400));
+      }
+    }
+  });
+  function pointerEnd(e) {
+    if (!ptrs.delete(e.pointerId) || !g) return;
+    if (g.t === 'pinch') {
+      if (im.s < im.fit) { im.s = im.fit; im.x = im.y = 0; apply(true); }
+      const rest = [...ptrs.values()][0];
+      g = rest ? { t: 'one', sx: rest.x, sy: rest.y, ix: im.x, iy: im.y, moved: true } : null;
+      return;
+    }
+    const dx = e.clientX - g.sx, dy = e.clientY - g.sy, one = g;
+    g = null;
+    root.style.opacity = '';
+    if (one.moved) {
+      if (one.dir === 'x' && Math.abs(dx) > 60 && neighbor(dx < 0 ? 1 : -1)) return nav(dx < 0 ? 1 : -1);
+      if (one.dir === 'y' && dy > 100) return close();
+      if (one.dir) apply(true);
+      return;
+    }
+    if (e.type !== 'pointerup') return;
+    const now = performance.now();
+    if (now - lastTap < 300) {
+      clearTimeout(tapTimer); lastTap = 0;
+      toggleZoom(e.clientX, e.clientY);
+    } else {
+      lastTap = now;
+      if (one.touch) tapTimer = setTimeout(() => root.classList.toggle('idle'), 300);
+      else if (!one.onImg) tapTimer = setTimeout(close, 300);
+    }
+  }
+  stage.addEventListener('pointerup', pointerEnd);
+  stage.addEventListener('pointercancel', pointerEnd);
+  stage.addEventListener('wheel', e => {
+    if (!im) return;
+    e.preventDefault();
+    const k = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018) * (e.deltaMode ? 30 : 1));
+    zoomTo(im.s * k, e.clientX, e.clientY);
+  }, { passive: false });
+  addEventListener('resize', () => {
+    if (!im || !im.w) return;
+    const was = !zoomed();
+    im.fit = fitScale();
+    if (was) im.s = im.fit;
+    apply();
+  });
+
+  function slideshow(on) {
+    clearInterval(showTimer);
+    showTimer = 0;
+    if (on) showTimer = setInterval(() => {
+      const n = neighbor(1, 'image') || seq().find(i => i.kind === 'image');
+      if (!n || root.hidden || n === cur) return slideshow(false);
+      open(n);
+    }, 4000);
+    $('vShow').innerHTML = icon(on ? 'pause' : 'play');
+    $('vShow').classList.toggle('on', on);
+  }
+
+  /* --- video / audio --- */
+  function showMedia(it) {
+    const isVideo = it.kind === 'video';
+    const m = media = document.createElement(isVideo ? 'video' : 'audio');
+    m.controls = true; m.preload = 'metadata'; m.playsInline = true; m.autoplay = true;
+    m.className = isVideo ? 'v-video' : '';
+    m.playbackRate = rate;
+    m.src = it.url;
+    const key = 'pos:' + new URL(it.url).pathname;
+    let saved = 0;
+    const save = () => {
+      if (!m.duration) return;
+      saved = m.currentTime;
+      store.set(key, saved > 10 && saved < m.duration - 15 ? Math.floor(saved) : null);
+    };
+    m.addEventListener('cfb-save', save);
+    m.addEventListener('pause', () => { if (media === m) save(); });
+    m.addEventListener('loadedmetadata', () => {
+      m.playbackRate = rate;
+      const p = store.get(key, 0);
+      if (p > 10 && p < m.duration - 15) { m.currentTime = p; toast(T.resume(fmtTime(p))); }
+    });
+    m.addEventListener('timeupdate', () => {
+      if (media === m && Math.abs(m.currentTime - saved) >= 3) save();
+    });
+    m.addEventListener('ended', () => {
+      if (media !== m) return;
+      store.set(key, null);
+      if (!isVideo) { const n = neighbor(1); if (n && n.kind === 'audio') open(n); }
+    });
+    m.addEventListener('error', () => { if (media === m) { media = null; card(it, T.cantPlay); } });
+    if (isVideo) stage.replaceChildren(m);
+    else card(it, '', m);
+    $('vRate').textContent = rate + '×';
+  }
+
+  /* --- pdf / text --- */
+  function showPdf(it) {
+    const f = document.createElement('iframe');
+    f.className = 'v-doc';
+    f.title = it.name;
+    f.src = it.url;
+    stage.replaceChildren(f);
+  }
+  async function showText(it) {
+    if (it.size > 2 * 1024 * 1024) { card(it, T.tooLarge); return; }
+    const pre = document.createElement('pre');
+    pre.className = 'v-text';
+    pre.tabIndex = 0;
+    stage.replaceChildren(pre);
+    const signal = ctl.signal;
+    try {
+      const r = await fetch(it.url, { signal });
+      if (!r.ok) throw new Error(r.status);
+      const buf = await r.arrayBuffer();
+      let s = new TextDecoder('utf-8').decode(buf);
+      if ((s.match(/�/g) || []).length > 4) { try { s = new TextDecoder('gb18030').decode(buf); } catch {} }
+      if (cur === it) pre.textContent = s;
+    } catch (err) {
+      if (cur === it && !signal.aborted) card(it, T.cantShow);
+    }
+  }
+
+  /* --- chrome & keys --- */
+  function poke() {
+    if (root.hidden) return;
+    root.classList.remove('idle');
+    clearTimeout(idleTimer);
+    if (cur && (cur.kind === 'image' || cur.kind === 'video')) idleTimer = setTimeout(() => root.classList.add('idle'), 2800);
+  }
+  root.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(); });
+  root.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !im || e.target.closest('.v-top')) poke(); });
+
+  $('vClose').addEventListener('click', close);
+  $('vPrev').addEventListener('click', () => nav(-1));
+  $('vNext').addEventListener('click', () => nav(1));
+  $('vZin').addEventListener('click', () => im && zoomTo(im.s * 1.5, null, null, true));
+  $('vZout').addEventListener('click', () => im && zoomTo(im.s / 1.5, null, null, true));
+  $('vZoom').addEventListener('click', () => toggleZoom());
+  $('vRot').addEventListener('click', rotate);
+  $('vShow').addEventListener('click', () => slideshow(!showTimer));
+  $('vRate').addEventListener('click', () => {
+    const rates = [1, 1.25, 1.5, 2, 3, 0.75];
+    rate = rates[(rates.indexOf(rate) + 1) % rates.length];
+    if (media) media.playbackRate = rate;
+    $('vRate').textContent = rate + '×';
+  });
+
+  document.addEventListener('keydown', e => {
+    if (root.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'Escape') { e.preventDefault(); return close(); }
+    poke();
+    if (e.target instanceof HTMLMediaElement && /^(Arrow|Space| )/.test(k)) return;
+    if (media) {
+      if (k === ' ' || k === 'k') { e.preventDefault(); media.paused ? media.play() : media.pause(); return; }
+      if (k === 'ArrowLeft' && !e.shiftKey) { media.currentTime -= 5; return; }
+      if (k === 'ArrowRight' && !e.shiftKey) { media.currentTime += 5; return; }
+      if (k === 'j') { media.currentTime -= 10; return; }
+      if (k === 'l') { media.currentTime += 10; return; }
+      if (k === 'm') { media.muted = !media.muted; return; }
+      if (k === 'f' && media.requestFullscreen) { document.fullscreenElement ? document.exitFullscreen() : media.requestFullscreen(); return; }
+    }
+    if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); nav(-1); }
+    else if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); nav(1); }
+    else if (im && (k === '+' || k === '=')) zoomTo(im.s * 1.5, null, null, true);
+    else if (im && k === '-') zoomTo(im.s / 1.5, null, null, true);
+    else if (im && k === '0') toggleZoom();
+    else if (im && (k === 'r' || k === 'R')) rotate();
+  });
+
+  return { open, hide, get isOpen() { return !root.hidden; } };
+})();
+
+/* ===== History / keyboard ===== */
+function fromHash() {
+  let name = '';
+  try { name = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const it = name && items.find(i => i.name === name && previewable(i));
+  return it || null;
+}
+addEventListener('popstate', () => {
+  const it = fromHash();
+  if (it) viewer.open(it, false);
+  else viewer.hide();
+});
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || viewer.isOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+  const typing = !!(e.target.matches && e.target.matches('input, textarea'));
+  if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus(); }
+  else if (e.key === 'Escape') {
+    if (typing && state.q) { $('q').value = ''; state.q = ''; render(); renderSelection(); }
+    else if (typing) e.target.blur();
+    else if (!sortMenu.hidden) sortMenu.hidden = true;
+    else if (state.selecting && !state.busy) setSelecting(false);
+  }
+});
+
+/* ===== Boot ===== */
+render();
+renderSelection();
+$('crumbs').scrollLeft = 1e6;
+const initial = fromHash();
+if (initial) viewer.open(initial, false);
+})();
+</script>
+</body>
 </html>
