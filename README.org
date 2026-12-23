@@ -102,4 +102,4 @@ restart the container. Changes to the ~Caddyfile~ need
 
 * License
 
-Apache-2.0, see ~LICENSE~.
+WTFPL, see ~LICENSE~.
